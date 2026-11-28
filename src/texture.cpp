@@ -1,0 +1,67 @@
+// Ad Maiorem Dei Gloriam!
+#include <stb_image.h>
+#include <iostream>
+#include "texture.hpp"
+
+Texture::Texture(GLenum type)
+    : mType{type}
+{
+    glGenTextures(1, &mId);
+}
+
+Texture::~Texture()
+{
+    glDeleteTextures(1, &mId);
+}
+
+void Texture::loadFromFile(const char *filename)
+{
+    use(0);
+
+    int width, height, numOfChannels;
+    stbi_set_flip_vertically_on_load(true);
+    stbi_uc* bytes = stbi_load(filename, &width, &height, &numOfChannels, 0);
+    if (!bytes)
+    {
+        std::cerr << "Error: Could not load texture " << filename << ". Loading placeholder texture instead.\n";
+
+        setFilters(GL_NEAREST, GL_NEAREST);
+        unsigned char fallback[] = {0, 0, 0, 255, 0, 255, 255, 0, 255, 0, 0, 0};
+        glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+
+        glTexImage2D(mType, 0, GL_RGB, 2, 2, 0, GL_RGB, GL_UNSIGNED_BYTE, fallback);
+        return;
+    }
+
+    GLenum format = GL_RED;
+    if (numOfChannels == 2) format = GL_RG;
+    else if (numOfChannels == 3) format = GL_RGB;
+    else if (numOfChannels == 4) format = GL_RGBA;
+
+    glTexImage2D(mType, 0, format, width, height, 0, format, GL_UNSIGNED_BYTE, bytes);
+
+    stbi_image_free(bytes);
+}
+
+void Texture::use()
+{
+    glBindTexture(mType, mId);
+}
+
+void Texture::use(GLuint slot)
+{
+    glActiveTexture(GL_TEXTURE0 + slot);
+    glBindTexture(mType, mId);
+}
+
+void Texture::setFilters(GLint minFilter, GLint magFilter)
+{
+    glTexParameteri(mType, GL_TEXTURE_MIN_FILTER, minFilter);
+    glTexParameteri(mType, GL_TEXTURE_MAG_FILTER, magFilter);
+}
+
+void Texture::setWrap(GLint wrapX, GLint wrapY)
+{
+    glTexParameteri(mType, GL_TEXTURE_WRAP_S, wrapX);
+    glTexParameteri(mType, GL_TEXTURE_WRAP_R, wrapY);
+}

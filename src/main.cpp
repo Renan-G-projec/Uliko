@@ -4,6 +4,7 @@
 #include <glad/gl.h>
 #include <GLFW/glfw3.h>
 
+#include "texture.hpp"
 #include "shader.hpp"
 #include "vao.hpp"
 #include "vbo.hpp"
@@ -13,10 +14,10 @@
 
 GLfloat vertices[] = 
 {
-    0.0f, 0.0f, 0.0f,
-    1.0f, 0.0f, 0.0f,
-    0.0f, 1.0f, 0.0f,
-    1.0f, 1.0f, 0.0f
+    -0.5f, -0.5f, 0.0f, 0.0f, 0.0f,
+    0.5f, -0.5f, 0.0f, 0.0f, 1.0f,
+    -0.5f, 0.5f, 0.0f, 1.0f, 0.0f,
+    0.5f, 0.5f, 0.0f, 1.0f, 1.0f
 };
 
 GLuint indices[] =
@@ -47,6 +48,9 @@ int main()
 
     gladLoadGL(glfwGetProcAddress);
 
+    Texture texture;
+    texture.loadFromFile("jkfdal;sfjd;l");
+
     VAO vao;
     VBO vbo;
     EBO ebo;
@@ -59,10 +63,12 @@ int main()
     ebo.bind();
     ebo.setData(std::vector<GLuint>(indices, indices + sizeof(indices) / sizeof(indices[0])));
 
-    vao.defineAttribute(0, 3, GL_FLOAT, sizeof(GLfloat) * 3, NULL);
+    vao.defineAttribute(0, 3, GL_FLOAT, sizeof(GLfloat) * 5, (void*)0);
+    vao.defineAttribute(1, 2, GL_FLOAT, sizeof(GLfloat) * 5, (void*)(sizeof(GLfloat) * 3));
 
     Shader shader{"assets/main.vert", "assets/main.frag"};
     shader.use();
+    shader.setInt("textureSlot", 0);
 
     glfwSwapInterval(1);
     while (!glfwWindowShouldClose(window))
