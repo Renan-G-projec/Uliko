@@ -6,6 +6,7 @@
 
 #include "shader.hpp"
 #include "vbo.hpp"
+#include "ebo.hpp"
 
 #define SKY_COLOR 0.25f, 0.45f, 0.75f, 1.0f
 
@@ -13,7 +14,14 @@ GLfloat vertices[] =
 {
     0.0f, 0.0f, 0.0f,
     1.0f, 0.0f, 0.0f,
-    0.0f, 1.0f, 0.0f
+    0.0f, 1.0f, 0.0f,
+    1.0f, 1.0f, 0.0f
+};
+
+GLuint indices[] =
+{
+    0, 1, 2,
+    1, 3, 2
 };
 
 int main()
@@ -39,6 +47,7 @@ int main()
     gladLoadGL(glfwGetProcAddress);
 
     VBO vbo;
+    EBO ebo;
 
     GLuint vao;
     glGenVertexArrays(1, &vao);
@@ -46,6 +55,9 @@ int main()
     glBindVertexArray(vao);
     vbo.bind();
     vbo.setData(std::vector<GLfloat>(vertices, vertices + sizeof(vertices) / sizeof(vertices[0])));
+
+    ebo.bind();
+    ebo.setData(std::vector<GLuint>(indices, indices + sizeof(indices) / sizeof(indices[0])));
 
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(float) * 3, NULL);
     glEnableVertexAttribArray(0);
@@ -60,7 +72,7 @@ int main()
         glClearColor(SKY_COLOR);
         glClear(GL_COLOR_BUFFER_BIT);
 
-        glDrawArrays(GL_TRIANGLES, 0, 3);
+        glDrawElements(GL_TRIANGLES, sizeof(indices) / sizeof(indices[0]), GL_UNSIGNED_INT, NULL);
 
         glfwSwapBuffers(window);
     }
