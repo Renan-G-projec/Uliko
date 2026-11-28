@@ -6,7 +6,7 @@
 class Texture
 {
 public:
-    Texture(GLenum type = GL_TEXTURE_2D);
+    Texture(GLenum type = GL_TEXTURE_2D, GLint minFilter = GL_LINEAR, GLint magFilter = GL_LINEAR, GLint wrapX = GL_REPEAT, GLint wrapY = GL_REPEAT);
     Texture(const Texture &other) = delete;
     ~Texture();
 
@@ -14,8 +14,9 @@ public:
     void setFilters(GLint minFilter = GL_LINEAR, GLint magFilter = GL_LINEAR);
     void setWrap(GLint wrapX = GL_REPEAT, GLint wrapY = GL_REPEAT);
 
-    void use();
+    void bind();
     void use(GLuint slot);
+    void unbind();
 
 private:
     GLuint mId;

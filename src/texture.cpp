@@ -3,10 +3,14 @@
 #include <iostream>
 #include "texture.hpp"
 
-Texture::Texture(GLenum type)
+Texture::Texture(GLenum type, GLint minFilter, GLint magFilter, GLint wrapX, GLint wrapY)
     : mType{type}
 {
     glGenTextures(1, &mId);
+    bind();
+    setFilters(minFilter, magFilter);
+    setWrap(wrapX, wrapY);
+    unbind();
 }
 
 Texture::~Texture()
@@ -43,7 +47,7 @@ void Texture::loadFromFile(const char *filename)
     stbi_image_free(bytes);
 }
 
-void Texture::use()
+void Texture::bind()
 {
     glBindTexture(mType, mId);
 }
@@ -51,7 +55,12 @@ void Texture::use()
 void Texture::use(GLuint slot)
 {
     glActiveTexture(GL_TEXTURE0 + slot);
-    glBindTexture(mType, mId);
+    bind();
+}
+
+void Texture::unbind()
+{
+    glBindTexture(mType, 0);
 }
 
 void Texture::setFilters(GLint minFilter, GLint magFilter)

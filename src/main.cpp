@@ -15,9 +15,9 @@
 GLfloat vertices[] = 
 {
     -0.5f, -0.5f, 0.0f, 0.0f, 0.0f,
-    0.5f, -0.5f, 0.0f, 0.0f, 1.0f,
-    -0.5f, 0.5f, 0.0f, 1.0f, 0.0f,
-    0.5f, 0.5f, 0.0f, 1.0f, 1.0f
+    0.5f, -0.5f, 0.0f, 0.0f, 3.0f,
+    -0.5f, 0.5f, 0.0f, 2.0f, 0.0f,
+    0.5f, 0.5f, 0.0f, 2.0f, 3.0f
 };
 
 GLuint indices[] =
@@ -49,7 +49,8 @@ int main()
     gladLoadGL(glfwGetProcAddress);
 
     Texture texture;
-    texture.loadFromFile("jkfdal;sfjd;l");
+    texture.setFilters();
+    texture.loadFromFile("assets/brick.png");
 
     VAO vao;
     VBO vbo;
