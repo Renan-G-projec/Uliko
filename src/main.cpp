@@ -9,6 +9,7 @@
 #include "vao.hpp"
 #include "vbo.hpp"
 #include "ebo.hpp"
+#include "camera.hpp"
 
 #define SKY_COLOR 0.25f, 0.45f, 0.75f, 1.0f
 
@@ -48,6 +49,9 @@ int main()
 
     gladLoadGL(glfwGetProcAddress);
 
+    PerspectiveCamera camera;
+    camera.position = {0.0f, 0.0f, 10.0f};
+
     Texture texture;
     texture.setFilters();
     texture.loadFromFile("assets/brick.png");
@@ -70,6 +74,7 @@ int main()
     Shader shader{"assets/main.vert", "assets/main.frag"};
     shader.use();
     shader.setInt("textureSlot", 0);
+    shader.setMat4("camMatrix", camera.getMatrix());
 
     glfwSwapInterval(1);
     while (!glfwWindowShouldClose(window))

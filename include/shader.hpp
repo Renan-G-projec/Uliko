@@ -3,6 +3,7 @@
 
 #include <glad/gl.h>
 #include <unordered_map>
+#include <glm/mat4x4.hpp>
 #include <glm/vec3.hpp>
 #include <glm/vec2.hpp>
 
@@ -24,6 +25,7 @@ public:
     void setInt(const char* uniform, const int val);
     void setVec3(const char* uniform, const glm::vec3 val);
     void setVec2(const char* uniform, const glm::vec2 val);
+    void setMat4(const char* uniform, const glm::mat4 val);
 
 private:
     std::unordered_map<const char*, GLint> mUniformCache;

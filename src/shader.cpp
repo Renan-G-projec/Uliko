@@ -1,6 +1,7 @@
 // Ad Maiorem Dei Gloriam!
 #include <fstream>
 #include <iostream>
+#include <glm/gtc/type_ptr.hpp>
 #include "shader.hpp"
 
 Shader::Shader()
@@ -101,6 +102,11 @@ void Shader::setVec2(const char* uniform, const glm::vec2 val)
 void Shader::setVec3(const char* uniform, const glm::vec3 val)
 {
     glUniform3f(getUniformLocation(uniform), val.x, val.y, val.z);
+}
+
+void Shader::setMat4(const char* uniform, const glm::mat4 val)
+{
+    glUniformMatrix4fv(getUniformLocation(uniform), 1, GL_FALSE, glm::value_ptr(val));
 }
 
 GLint Shader::getUniformLocation(const char* uniform)
