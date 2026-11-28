@@ -1,0 +1,10 @@
+# Ad Maiorem Dei Gloriam!
+build/
+out/
+
+*.out
+*.o
+*.exe
+
+.vscode
+.vs
