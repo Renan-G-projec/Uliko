@@ -1,6 +1,8 @@
 # Ad Maiorem Dei Gloriam!
-build/
-out/
+build/*
+out/*
+
+!build/.gitkeep
 
 *.out
 *.o
