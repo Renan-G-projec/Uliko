@@ -5,6 +5,7 @@
 #include <GLFW/glfw3.h>
 
 #include "shader.hpp"
+#include "vao.hpp"
 #include "vbo.hpp"
 #include "ebo.hpp"
 
@@ -46,21 +47,19 @@ int main()
 
     gladLoadGL(glfwGetProcAddress);
 
+    VAO vao;
     VBO vbo;
     EBO ebo;
 
-    GLuint vao;
-    glGenVertexArrays(1, &vao);
+    vao.bind();
 
-    glBindVertexArray(vao);
     vbo.bind();
     vbo.setData(std::vector<GLfloat>(vertices, vertices + sizeof(vertices) / sizeof(vertices[0])));
 
     ebo.bind();
     ebo.setData(std::vector<GLuint>(indices, indices + sizeof(indices) / sizeof(indices[0])));
 
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(float) * 3, NULL);
-    glEnableVertexAttribArray(0);
+    vao.defineAttribute(0, 3, GL_FLOAT, sizeof(GLfloat) * 3, NULL);
 
     Shader shader{"assets/main.vert", "assets/main.frag"};
     shader.use();
