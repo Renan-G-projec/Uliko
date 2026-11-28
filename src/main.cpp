@@ -4,7 +4,16 @@
 #include <glad/gl.h>
 #include <GLFW/glfw3.h>
 
+#include "shader.hpp"
+
 #define SKY_COLOR 0.25f, 0.45f, 0.75f, 1.0f
+
+GLfloat vertices[] = 
+{
+    0.0f, 0.0f, 0.0f,
+    1.0f, 0.0f, 0.0f,
+    0.0f, 1.0f, 0.0f
+};
 
 int main()
 {
@@ -28,13 +37,30 @@ int main()
 
     gladLoadGL(glfwGetProcAddress);
 
-    glfwSwapInterval(1);
+    GLuint vbo;
+    glGenBuffers(1, &vbo);
 
+    GLuint vao;
+    glGenVertexArrays(1, &vao);
+
+    glBindVertexArray(vao);
+    glBindBuffer(GL_ARRAY_BUFFER, vbo);
+
+    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(float) * 3, NULL);
+    glEnableVertexAttribArray(0);
+
+    Shader shader{"assets/main.vert", "assets/main.frag"};
+    shader.use();
+
+    glfwSwapInterval(1);
     while (!glfwWindowShouldClose(window))
     {
         glfwPollEvents();
         glClearColor(SKY_COLOR);
         glClear(GL_COLOR_BUFFER_BIT);
+
+        glDrawArrays(GL_TRIANGLES, 0, 3);
 
         glfwSwapBuffers(window);
     }
