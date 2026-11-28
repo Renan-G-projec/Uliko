@@ -1,0 +1,34 @@
+// Ad Maiorem Dei Gloriam!
+#include "vbo.hpp"
+
+VBO::VBO()
+{
+    glGenBuffers(1, &mId);
+}
+
+VBO::VBO(const std::vector<GLfloat>& data)
+    : VBO()
+{
+    setData(data);
+}
+
+VBO::~VBO()
+{
+    glDeleteBuffers(1, &mId);
+}
+
+void VBO::setData(const std::vector<GLfloat> &data, GLenum usage)
+{
+    bind();
+    glBufferData(GL_ARRAY_BUFFER, data.size() * sizeof(data[0]), data.data(), usage);
+}
+
+void VBO::bind()
+{
+    glBindBuffer(GL_ARRAY_BUFFER, mId);
+}
+
+void VBO::unbind()
+{
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+}

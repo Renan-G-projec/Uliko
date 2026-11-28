@@ -35,6 +35,7 @@ find_package(OpenGL REQUIRED)
 target_sources(Uliko PRIVATE
     src/main.cpp
 
+    src/vbo.cpp
     src/shader.cpp
 
     external/stb/stb_image.cpp

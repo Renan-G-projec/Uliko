@@ -5,6 +5,7 @@
 #include <GLFW/glfw3.h>
 
 #include "shader.hpp"
+#include "vbo.hpp"
 
 #define SKY_COLOR 0.25f, 0.45f, 0.75f, 1.0f
 
@@ -37,16 +38,15 @@ int main()
 
     gladLoadGL(glfwGetProcAddress);
 
-    GLuint vbo;
-    glGenBuffers(1, &vbo);
+    VBO vbo;
 
     GLuint vao;
     glGenVertexArrays(1, &vao);
 
     glBindVertexArray(vao);
-    glBindBuffer(GL_ARRAY_BUFFER, vbo);
+    vbo.bind();
+    vbo.setData(std::vector<GLfloat>(vertices, vertices + sizeof(vertices) / sizeof(vertices[0])));
 
-    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(float) * 3, NULL);
     glEnableVertexAttribArray(0);
 
