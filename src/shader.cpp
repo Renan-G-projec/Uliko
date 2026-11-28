@@ -16,6 +16,11 @@ Shader::Shader(const char* versrc, const char* fragsrc)
     link();
 }
 
+Shader::~Shader()
+{
+    glDeleteShader(mId);
+}
+
 void Shader::attach(const char* filename, GLenum shaderType)
 {
     std::ifstream file{filename};
@@ -73,7 +78,33 @@ void Shader::link()
     }
 }
 
-Shader::~Shader()
+void Shader::setFloat(const char* uniform, const float val)
 {
-    glDeleteShader(mId);
+    glUniform1f(getUniformLocation(uniform), val);
+}
+
+void Shader::setBool(const char* uniform, const bool val)
+{
+    glUniform1i(getUniformLocation(uniform), static_cast<GLint>(val));
+}
+
+void Shader::setInt(const char* uniform, const int val)
+{
+    glUniform1i(getUniformLocation(uniform), val);
+}
+
+void Shader::setVec2(const char* uniform, const glm::vec2 val)
+{
+    glUniform2f(getUniformLocation(uniform), val.x, val.y);
+}
+
+void Shader::setVec3(const char* uniform, const glm::vec3 val)
+{
+    glUniform3f(getUniformLocation(uniform), val.x, val.y, val.z);
+}
+
+GLint Shader::getUniformLocation(const char* uniform)
+{
+    if (mUniformCache.contains(uniform)) return mUniformCache[uniform];
+    return mUniformCache[uniform] = glGetUniformLocation(mId, uniform);
 }

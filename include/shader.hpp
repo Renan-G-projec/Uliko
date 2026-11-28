@@ -2,6 +2,9 @@
 #pragma ONCE
 
 #include <glad/gl.h>
+#include <unordered_map>
+#include <glm/vec3.hpp>
+#include <glm/vec2.hpp>
 
 class Shader
 {
@@ -16,6 +19,16 @@ public:
     void attach(const char* filename, GLenum shaderType);
     void link();
 
+    void setFloat(const char* uniform, const float val);
+    void setBool(const char* uniform, const bool val);
+    void setInt(const char* uniform, const int val);
+    void setVec3(const char* uniform, const glm::vec3 val);
+    void setVec2(const char* uniform, const glm::vec2 val);
+
 private:
+    std::unordered_map<const char*, GLint> mUniformCache;
+    
     GLuint mId;
+
+    GLint getUniformLocation(const char* uniform);
 };
