@@ -1,5 +1,5 @@
 // Ad Maiorem Dei Gloriam!
-#pragma ONCE
+#pragma once
 
 #include <glm/vec3.hpp>
 #include <glm/mat4x4.hpp>
@@ -16,6 +16,7 @@ struct PerspectiveCamera
     glm::vec3 up = {0.0f, 1.0f, 0.0f};
 
     glm::vec3 getOrientation() const;
+    glm::vec3 getRight() const;
     glm::mat4 getMatrix() const;
 
     glm::mat4 getView() const;

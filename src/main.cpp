@@ -3,28 +3,73 @@
 #include <iostream>
 #include <glad/gl.h>
 #include <GLFW/glfw3.h>
+#include <sys/types.h>
 
 #include "texture.hpp"
 #include "shader.hpp"
-#include "vao.hpp"
-#include "vbo.hpp"
-#include "ebo.hpp"
+#include "mesh.hpp"
 #include "camera.hpp"
 
 #define SKY_COLOR 0.25f, 0.45f, 0.75f, 1.0f
 
-GLfloat vertices[] = 
+std::vector<Vertex> vertices = 
 {
-    -0.5f, -0.5f, 0.0f, 0.0f, 0.0f,
-    0.5f, -0.5f, 0.0f, 0.0f, 3.0f,
-    -0.5f, 0.5f, 0.0f, 2.0f, 0.0f,
-    0.5f, 0.5f, 0.0f, 2.0f, 3.0f
+    {-0.5f, -0.5f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f},
+    {0.5f, -0.5f, 0.0f, 0.0f, 0.0f, 0.0f, 2.0f, 0.0f},
+    {-0.5f, 0.5f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 3.0f},
+    {0.5f, 0.5f, 0.0f, 0.0f, 0.0f, 0.0f, 2.0f, 3.0f}
 };
 
-GLuint indices[] =
+std::vector<GLuint> indices =
 {
     0, 1, 2,
     1, 3, 2
+};
+
+class DebugCamera
+{
+public:
+    DebugCamera(GLFWwindow* window, const float speed = 3.0f, const float sensitivity = 0.25f) : mWindow(window), mSpeed(speed), mSensitivity(sensitivity) 
+    {
+        glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+        glfwGetCursorPos(window, &(mLastMousePos.x), &(mLastMousePos.y));
+    }
+
+    void update(float dt)
+    {
+        auto isKeyPressed = [this](int key){return glfwGetKey(mWindow, key) == GLFW_PRESS;};
+        if (isKeyPressed(GLFW_KEY_W)) mCamera.position += mCamera.getOrientation() * mSpeed * dt;
+        if (isKeyPressed(GLFW_KEY_S)) mCamera.position -= mCamera.getOrientation() * mSpeed * dt;
+        if (isKeyPressed(GLFW_KEY_D)) mCamera.position += mCamera.getRight() * mSpeed * dt;
+        if (isKeyPressed(GLFW_KEY_A)) mCamera.position -= mCamera.getRight() * mSpeed * dt;
+
+        double x, y;
+        glfwGetCursorPos(mWindow, &x, &y);
+        glm::vec2 mouseDelta{static_cast<float>(x - mLastMousePos.x), static_cast<float>(y - mLastMousePos.y)};
+
+        mLastMousePos.x = x;
+        mLastMousePos.y = y;
+
+        mCamera.yaw += mouseDelta.x * mSensitivity;
+        mCamera.pitch -= mouseDelta.y * mSensitivity;
+
+        if (mCamera.pitch > 89.0f) mCamera.pitch = 89.0f;
+        else if (mCamera.pitch < -89.0f) mCamera.pitch = -89.0f;
+    }
+
+    glm::mat4 getMatrix() const
+    {
+        return mCamera.getMatrix();
+    }
+
+private:
+    PerspectiveCamera mCamera;
+    float mSpeed, mSensitivity;
+    GLFWwindow* mWindow;
+
+    struct {
+        double x, y;
+    } mLastMousePos;
 };
 
 int main()
@@ -49,41 +94,34 @@ int main()
 
     gladLoadGL(glfwGetProcAddress);
 
-    PerspectiveCamera camera;
-    camera.position = {0.0f, 0.0f, 10.0f};
+    DebugCamera camera{window};
 
     Texture texture;
     texture.setFilters();
     texture.loadFromFile("assets/brick.png");
 
-    VAO vao;
-    VBO vbo;
-    EBO ebo;
-
-    vao.bind();
-
-    vbo.bind();
-    vbo.setData(std::vector<GLfloat>(vertices, vertices + sizeof(vertices) / sizeof(vertices[0])));
-
-    ebo.bind();
-    ebo.setData(std::vector<GLuint>(indices, indices + sizeof(indices) / sizeof(indices[0])));
-
-    vao.defineAttribute(0, 3, GL_FLOAT, sizeof(GLfloat) * 5, (void*)0);
-    vao.defineAttribute(1, 2, GL_FLOAT, sizeof(GLfloat) * 5, (void*)(sizeof(GLfloat) * 3));
-
     Shader shader{"assets/main.vert", "assets/main.frag"};
     shader.use();
     shader.setInt("textureSlot", 0);
-    shader.setMat4("camMatrix", camera.getMatrix());
+
+    Mesh mesh(std::move(vertices), std::move(indices));
 
     glfwSwapInterval(1);
+    float previousTime = glfwGetTime();
+
     while (!glfwWindowShouldClose(window))
     {
         glfwPollEvents();
+
+        float dt = glfwGetTime() - previousTime;
+        previousTime = glfwGetTime();
+
         glClearColor(SKY_COLOR);
         glClear(GL_COLOR_BUFFER_BIT);
-
-        glDrawElements(GL_TRIANGLES, sizeof(indices) / sizeof(indices[0]), GL_UNSIGNED_INT, NULL);
+        
+        camera.update(dt);
+        shader.setMat4("camMatrix", camera.getMatrix());
+        mesh.draw();
 
         glfwSwapBuffers(window);
     }

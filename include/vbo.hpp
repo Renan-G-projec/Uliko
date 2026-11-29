@@ -1,17 +1,20 @@
 // Ad Maiorem Dei Gloriam!
-#pragma ONCE
+#pragma once
 
 #include <vector>
 #include <glad/gl.h>
+#include "vertex.hpp"
 
 class VBO
 {
 public:
     VBO();
+    VBO(const std::vector<Vertex>& data);
     VBO(const std::vector<GLfloat>& data);
     VBO(const VBO& other) = delete;
     ~VBO();
 
+    void setData(const std::vector<Vertex>& data, GLenum usage = GL_STATIC_DRAW);
     void setData(const std::vector<GLfloat>& data, GLenum usage = GL_STATIC_DRAW);
     void bind();
     static void unbind();

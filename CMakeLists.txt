@@ -40,6 +40,7 @@ target_sources(Uliko PRIVATE
     src/ebo.cpp
     src/shader.cpp
     src/texture.cpp
+    src/mesh.cpp
     src/camera.cpp
 
     external/stb/stb_image.cpp

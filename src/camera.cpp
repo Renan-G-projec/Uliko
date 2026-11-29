@@ -11,6 +11,11 @@ glm::vec3 PerspectiveCamera::getOrientation() const
     return glm::vec3{std::cos(yawRad) * std::cos(pitchRad), std::sin(pitchRad), std::sin(yawRad) * std::cos(pitchRad)};
 }
 
+glm::vec3 PerspectiveCamera::getRight() const
+{
+    return glm::normalize(glm::cross(getOrientation(), up));
+}
+
 glm::mat4 PerspectiveCamera::getMatrix() const
 {
     return getPerspective() * getView();

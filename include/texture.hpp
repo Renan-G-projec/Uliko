@@ -1,5 +1,5 @@
 // Ad Maiorem Dei Gloriam!
-#pragma ONCE
+#pragma once
 
 #include <glad/gl.h>
 

@@ -1,9 +1,16 @@
 // Ad Maiorem Dei Gloriam!
 #include "vbo.hpp"
+#include "vertex.hpp"
+#include <vector>
 
 VBO::VBO()
 {
     glGenBuffers(1, &mId);
+}
+
+VBO::VBO(const std::vector<Vertex>& data)
+{
+    setData(data);
 }
 
 VBO::VBO(const std::vector<GLfloat>& data)
@@ -17,7 +24,13 @@ VBO::~VBO()
     glDeleteBuffers(1, &mId);
 }
 
-void VBO::setData(const std::vector<GLfloat> &data, GLenum usage)
+void VBO::setData(const std::vector<Vertex>& data, GLenum usage)
+{
+    bind();
+    glBufferData(GL_ARRAY_BUFFER, data.size() * sizeof(Vertex), data.data(), usage);
+}
+
+void VBO::setData(const std::vector<GLfloat>& data, GLenum usage)
 {
     bind();
     glBufferData(GL_ARRAY_BUFFER, data.size() * sizeof(data[0]), data.data(), usage);
