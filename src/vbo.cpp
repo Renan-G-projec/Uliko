@@ -9,6 +9,7 @@ VBO::VBO()
 }
 
 VBO::VBO(const std::vector<Vertex>& data)
+    : VBO()
 {
     setData(data);
 }

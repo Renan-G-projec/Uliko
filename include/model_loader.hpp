@@ -27,6 +27,7 @@ struct Model
 class ModelLoader
 {
 public:
+    ModelLoader() = default;
     ModelLoader(const ModelLoader& other) = delete;
 
     Model loadModel(const std::string& path);

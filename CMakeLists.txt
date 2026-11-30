@@ -43,6 +43,7 @@ target_sources(Uliko PRIVATE
     src/texture.cpp
     src/mesh.cpp
     src/camera.cpp
+    src/model_loader.cpp
 
     external/stb/stb_image.cpp
     external/glad/src/gl.c

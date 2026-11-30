@@ -9,6 +9,7 @@
 #include <assimp/scene.h>
 #include <assimp/postprocess.h>
 
+#include "model_loader.hpp"
 #include "texture.hpp"
 #include "shader.hpp"
 #include "mesh.hpp"
@@ -94,7 +95,10 @@ int main()
     shader.use();
     shader.setInt("textureSlot", 0);
 
-    Mesh mesh = loadModel("assets/box.fbx");
+    ModelLoader loader;
+    Model model = loader.loadModel("assets/box.fbx");
+
+    Mesh* mesh = model.meshes.data();
 
     glfwSwapInterval(1);
     float previousTime = glfwGetTime();
@@ -112,7 +116,7 @@ int main()
         
         camera.update(dt);
         shader.setMat4("camMatrix", camera.getMatrix());
-        mesh.draw();
+        mesh->draw();
 
         glfwSwapBuffers(window);
     }
