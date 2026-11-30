@@ -1,6 +1,7 @@
 // Ad Maiorem Dei Gloriam!
 #include <stb_image.h>
 #include <iostream>
+#include <utility>
 #include "texture.hpp"
 
 Texture::Texture(GLenum type, GLint minFilter, GLint magFilter, GLint wrapX, GLint wrapY)
@@ -12,6 +13,14 @@ Texture::Texture(GLenum type, GLint minFilter, GLint magFilter, GLint wrapX, GLi
     setWrap(wrapX, wrapY);
     unbind();
 }
+
+Texture::Texture(Texture&& other) 
+    :   mId{std::exchange(other.mId, 0)}, 
+        mType{other.mType},
+        mMagFilter{other.mMagFilter},
+        mMinFilter{other.mMinFilter},
+        mWrapX{other.mWrapX},
+        mWrapY{other.mWrapY} {}
 
 Texture::~Texture()
 {
@@ -65,12 +74,16 @@ void Texture::unbind()
 
 void Texture::setFilters(GLint minFilter, GLint magFilter)
 {
+    mMinFilter = minFilter;
+    mMagFilter = magFilter;
     glTexParameteri(mType, GL_TEXTURE_MIN_FILTER, minFilter);
     glTexParameteri(mType, GL_TEXTURE_MAG_FILTER, magFilter);
 }
 
 void Texture::setWrap(GLint wrapX, GLint wrapY)
 {
+    mWrapX = wrapX;
+    mWrapY = wrapY;
     glTexParameteri(mType, GL_TEXTURE_WRAP_S, wrapX);
     glTexParameteri(mType, GL_TEXTURE_WRAP_R, wrapY);
 }
