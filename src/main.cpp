@@ -1,9 +1,13 @@
 // Ad Maiorem Dei Gloriam!
 
+#include <assimp/vector3.h>
 #include <iostream>
 #include <glad/gl.h>
 #include <GLFW/glfw3.h>
 #include <sys/types.h>
+#include <assimp/Importer.hpp>
+#include <assimp/scene.h>
+#include <assimp/postprocess.h>
 
 #include "texture.hpp"
 #include "shader.hpp"
@@ -72,6 +76,34 @@ private:
     } mLastMousePos;
 };
 
+Mesh loadModel(const char* filepath)
+{
+    Assimp::Importer importer;
+    const aiScene* scene = importer.ReadFile(filepath, aiProcess_Triangulate);
+
+    std::vector<Vertex> meshVertices;
+    std::vector<GLuint> meshIndices;
+
+    for (int vertexIndex = 0; vertexIndex < scene->mMeshes[0]->mNumVertices; ++vertexIndex)
+    {
+        aiVector3D aiVertex = scene->mMeshes[0]->mVertices[vertexIndex];
+        aiVector3D aiNormal = scene->mMeshes[0]->mNormals[vertexIndex];
+        aiVector3D aiUVW = scene->mMeshes[0]->mTextureCoords[0][vertexIndex];
+
+        meshVertices.emplace_back(aiVertex.x, aiVertex.y, aiVertex.z, aiNormal.x, aiNormal.y, aiNormal.z, aiUVW.x, aiUVW.y);
+    }
+
+    for (int faceIndex = 0; faceIndex < scene->mMeshes[0]->mNumFaces; ++faceIndex)
+    {
+        for (int index = 0; index < scene->mMeshes[0]->mFaces[faceIndex].mNumIndices; ++index) 
+        {
+            meshIndices.emplace_back(scene->mMeshes[0]->mFaces[faceIndex].mIndices[index]);
+        }
+    }
+
+    return Mesh{std::move(meshVertices), std::move(meshIndices)};
+}
+
 int main()
 {
 
@@ -104,11 +136,12 @@ int main()
     shader.use();
     shader.setInt("textureSlot", 0);
 
-    Mesh mesh(std::move(vertices), std::move(indices));
+    Mesh mesh = loadModel("assets/box.fbx");
 
     glfwSwapInterval(1);
     float previousTime = glfwGetTime();
 
+    glEnable(GL_DEPTH_TEST);
     while (!glfwWindowShouldClose(window))
     {
         glfwPollEvents();
@@ -117,7 +150,7 @@ int main()
         previousTime = glfwGetTime();
 
         glClearColor(SKY_COLOR);
-        glClear(GL_COLOR_BUFFER_BIT);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         
         camera.update(dt);
         shader.setMat4("camMatrix", camera.getMatrix());

@@ -31,6 +31,7 @@ fetchcontent_makeavailable(glfw glm)
 add_executable(Uliko)
 
 find_package(OpenGL REQUIRED)
+find_package(assimp REQUIRED)
 
 target_sources(Uliko PRIVATE
     src/main.cpp
@@ -53,4 +54,4 @@ target_include_directories(Uliko PRIVATE
     "external/stb"
 )
 
-target_link_libraries(Uliko PRIVATE glfw glm OpenGL::GL)
+target_link_libraries(Uliko PRIVATE glfw glm assimp OpenGL::GL)
