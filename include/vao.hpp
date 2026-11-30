@@ -8,6 +8,7 @@ class VAO
 public:
     VAO();
     VAO(const VAO& other) = delete;
+    VAO(VAO&& other);
     ~VAO();
 
     void defineAttribute(GLuint index, GLint size, GLenum type, GLsizei stride, const void *ptr);

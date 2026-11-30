@@ -13,6 +13,7 @@ class Mesh
 {
 public:
     Mesh(std::vector<Vertex>&& vertices, std::vector<GLuint>&& indices);
+    Mesh(Mesh&& other) = default;
     Mesh(const Mesh& other) = delete;
     ~Mesh() = default;
 

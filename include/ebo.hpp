@@ -10,6 +10,7 @@ public:
     EBO();
     EBO(const std::vector<GLuint>& data);
     EBO(const EBO& other) = delete;
+    EBO(EBO&& other);
     ~EBO();
 
     void setData(const std::vector<GLuint>& data, GLenum usage = GL_STATIC_DRAW);

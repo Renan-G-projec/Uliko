@@ -1,7 +1,7 @@
 // Ad Maiorem Dei Gloriam!
+#include <utility>
 #include "vbo.hpp"
 #include "vertex.hpp"
-#include <vector>
 
 VBO::VBO()
 {
@@ -18,6 +18,9 @@ VBO::VBO(const std::vector<GLfloat>& data)
 {
     setData(data);
 }
+
+VBO::VBO(VBO&& other)
+    : mId{std::exchange(other.mId, 0)} {};
 
 VBO::~VBO()
 {

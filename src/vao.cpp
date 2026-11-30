@@ -1,10 +1,14 @@
 // Ad Maiorem Dei Gloriam!
+#include <utility>
 #include "vao.hpp"
 
 VAO::VAO()
 {
     glGenVertexArrays(1, &mId);
 }
+
+VAO::VAO(VAO&& other)
+    : mId{std::exchange(other.mId, 0)} {}
 
 VAO::~VAO()
 {

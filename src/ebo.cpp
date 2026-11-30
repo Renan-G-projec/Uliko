@@ -1,4 +1,5 @@
 // Ad Maiorem Dei Gloriam!
+#include <utility>
 #include "ebo.hpp"
 
 EBO::EBO()
@@ -11,6 +12,9 @@ EBO::EBO(const std::vector<GLuint>& data)
 {
     setData(data);
 }
+
+EBO::EBO(EBO&& other)
+    : mId{std::exchange(other.mId, 0)} {}
 
 EBO::~EBO()
 {

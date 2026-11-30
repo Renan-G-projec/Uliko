@@ -16,20 +16,6 @@
 
 #define SKY_COLOR 0.25f, 0.45f, 0.75f, 1.0f
 
-std::vector<Vertex> vertices = 
-{
-    {-0.5f, -0.5f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f},
-    {0.5f, -0.5f, 0.0f, 0.0f, 0.0f, 0.0f, 2.0f, 0.0f},
-    {-0.5f, 0.5f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 3.0f},
-    {0.5f, 0.5f, 0.0f, 0.0f, 0.0f, 0.0f, 2.0f, 3.0f}
-};
-
-std::vector<GLuint> indices =
-{
-    0, 1, 2,
-    1, 3, 2
-};
-
 class DebugCamera
 {
 public:
@@ -75,34 +61,6 @@ private:
         double x, y;
     } mLastMousePos;
 };
-
-Mesh loadModel(const char* filepath)
-{
-    Assimp::Importer importer;
-    const aiScene* scene = importer.ReadFile(filepath, aiProcess_Triangulate);
-
-    std::vector<Vertex> meshVertices;
-    std::vector<GLuint> meshIndices;
-
-    for (int vertexIndex = 0; vertexIndex < scene->mMeshes[0]->mNumVertices; ++vertexIndex)
-    {
-        aiVector3D aiVertex = scene->mMeshes[0]->mVertices[vertexIndex];
-        aiVector3D aiNormal = scene->mMeshes[0]->mNormals[vertexIndex];
-        aiVector3D aiUVW = scene->mMeshes[0]->mTextureCoords[0][vertexIndex];
-
-        meshVertices.emplace_back(aiVertex.x, aiVertex.y, aiVertex.z, aiNormal.x, aiNormal.y, aiNormal.z, aiUVW.x, aiUVW.y);
-    }
-
-    for (int faceIndex = 0; faceIndex < scene->mMeshes[0]->mNumFaces; ++faceIndex)
-    {
-        for (int index = 0; index < scene->mMeshes[0]->mFaces[faceIndex].mNumIndices; ++index) 
-        {
-            meshIndices.emplace_back(scene->mMeshes[0]->mFaces[faceIndex].mIndices[index]);
-        }
-    }
-
-    return Mesh{std::move(meshVertices), std::move(meshIndices)};
-}
 
 int main()
 {
