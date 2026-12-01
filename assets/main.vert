@@ -6,13 +6,17 @@ layout (location = 2) in vec2 aUV;
 
 out vec2 iUV;
 out vec3 iPos;
+out vec3 iNormal;
 
-uniform mat4 camMatrix;
+uniform mat4 uModel;
+uniform mat4 uCamera;
+// To add: uniform mat4 uNormal;
 
 void main()
 {
-    gl_Position = camMatrix * vec4(aPos, 1.0);
+    gl_Position = uModel * uCamera * vec4(aPos, 1.0f);
     iUV = aUV;
-    iPos = aPos;
+    iPos = vec3(uModel * vec4(aPos, 1.0f));
+    iNormal = /* uNormal * */ aNormal;
 }
 

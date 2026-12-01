@@ -15,6 +15,7 @@
 #include "shader.hpp"
 #include "mesh.hpp"
 #include "scene.hpp"
+#include "point_light.hpp"
 #include "debug_camera.hpp"
 
 #define SKY_COLOR 0.25f, 0.45f, 0.75f, 1.0f
@@ -86,6 +87,9 @@ int main()
     Scene scene;
     scene.ambientColor.r = 0.0f;
 
+    PointLight pointLight;
+    pointLight.position = {0.0f, 4.0f, 4.0f};
+
     Texture texture;
     texture.loadFromFile("assets/brick.png", 0);
 
@@ -144,13 +148,19 @@ int main()
         shader.use();
         shader.setInt("textureSlot", 0);
         shader.setInt("textureSlotSecondMaterial", 1);
-        shader.setMat4("camMatrix", camera.getMatrix());
+        shader.setMat4("uModel", glm::mat4(1.0f));;
+        shader.setMat4("uCamera", camera.getMatrix());
         
         shader.setVec3("plane.normal", planeNormal);
         shader.setFloat("plane.scalar", planeScalar);
 
         shader.setVec3("uAmbientColor", scene.ambientColor);
         shader.setFloat("uAmbientIntensity", scene.ambientIntensity);
+
+        shader.setVec3("uPointLight.position", pointLight.position);
+        shader.setVec3("uPointLight.color", pointLight.color);
+        shader.setFloat("uPointLight.intensity", pointLight.intensity);
+        shader.setInt("uMaterial.shininess", 64);
 
         texture.use(0);
         metal.use(1);
