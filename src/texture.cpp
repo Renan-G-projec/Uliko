@@ -27,9 +27,9 @@ Texture::~Texture()
     glDeleteTextures(1, &mId);
 }
 
-void Texture::loadFromFile(const char *filename)
+void Texture::loadFromFile(const char *filename, GLuint slot)
 {
-    use(0);
+    use(slot);
 
     int width, height, numOfChannels;
     stbi_set_flip_vertically_on_load(true);
@@ -52,7 +52,8 @@ void Texture::loadFromFile(const char *filename)
     else if (numOfChannels == 4) format = GL_RGBA;
 
     glTexImage2D(mType, 0, format, width, height, 0, format, GL_UNSIGNED_BYTE, bytes);
-
+    glGenerateMipmap(mType);
+    
     stbi_image_free(bytes);
 }
 
@@ -85,5 +86,5 @@ void Texture::setWrap(GLint wrapX, GLint wrapY)
     mWrapX = wrapX;
     mWrapY = wrapY;
     glTexParameteri(mType, GL_TEXTURE_WRAP_S, wrapX);
-    glTexParameteri(mType, GL_TEXTURE_WRAP_R, wrapY);
+    glTexParameteri(mType, GL_TEXTURE_WRAP_T, wrapY);
 }

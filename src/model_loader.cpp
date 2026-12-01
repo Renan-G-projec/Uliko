@@ -90,7 +90,7 @@ Model ModelLoader::loadModel(const std::string &path)
                 AI_SUCCESS)
             {
                 const std::string pstr = texturePath.C_Str();
-                std::cout << "found emb texture with id " << pstr << "Yay !\n";
+                std::cout << "found emb texture with id " << pstr << " Yay !\n";
                 if (pstr[0] == '*')
                 {
                     textureIndex = std::stoi(pstr.substr(1));

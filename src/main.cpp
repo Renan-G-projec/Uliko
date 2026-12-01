@@ -88,12 +88,15 @@ int main()
     DebugCamera camera{window};
 
     Texture texture;
-    texture.setFilters();
-    texture.loadFromFile("assets/brick.png");
+    texture.loadFromFile("assets/brick.png", 0);
+
+    Texture metal;
+    metal.loadFromFile("assets/metal.png", 1);
 
     Shader shader{"assets/main.vert", "assets/main.frag"};
     shader.use();
     shader.setInt("textureSlot", 0);
+    shader.setInt("textureSlotSecondMaterial", 1);
 
     ModelLoader loader;
     Model model = loader.loadModel("assets/box.fbx");
@@ -103,6 +106,11 @@ int main()
     glfwSwapInterval(1);
     float previousTime = glfwGetTime();
 
+    glm::vec3 planeNormal = {0.0f, 1.0f, 0.0f};
+    float planeScalar = 0.0f;
+    bool goingUp = false;
+
+
     glEnable(GL_DEPTH_TEST);
     while (!glfwWindowShouldClose(window))
     {
@@ -111,11 +119,25 @@ int main()
         float dt = glfwGetTime() - previousTime;
         previousTime = glfwGetTime();
 
+        if (goingUp)
+        {
+            planeScalar += dt;
+            if (planeScalar >= 1.0f) goingUp = false;
+        }
+        else 
+        {
+            planeScalar -= dt;
+            if (planeScalar <= -1.0f) goingUp = true;
+        }
         glClearColor(SKY_COLOR);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         
         camera.update(dt);
         shader.setMat4("camMatrix", camera.getMatrix());
+        
+        shader.setVec3("plane.normal", planeNormal);
+        shader.setFloat("plane.scalar", planeScalar);
+
         mesh->draw();
 
         glfwSwapBuffers(window);

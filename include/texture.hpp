@@ -11,7 +11,7 @@ public:
     Texture(const Texture &other) = delete;
     ~Texture();
 
-    void loadFromFile(const char* filename);
+    void loadFromFile(const char* filename, GLuint slot = 0);
     void setFilters(GLint minFilter = GL_LINEAR, GLint magFilter = GL_LINEAR);
     void setWrap(GLint wrapX = GL_REPEAT, GLint wrapY = GL_REPEAT);
 
