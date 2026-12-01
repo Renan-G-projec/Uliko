@@ -4,6 +4,10 @@
 #include <glm/gtc/type_ptr.hpp>
 #include "shader.hpp"
 
+#ifndef NDEBUG
+    const char* getShaderTypeString(GLenum);
+#endif
+
 Shader::Shader()
 {
     mId = glCreateProgram();
@@ -57,6 +61,10 @@ void Shader::attach(const char* filename, GLenum shaderType)
     glDeleteShader(shader);
 
     file.close();
+
+    #ifndef NDEBUG
+        mShaderSources.emplace_back(std::string{filename} + " (" + std::string{getShaderTypeString(shaderType)} + ')');
+    #endif
 }
 
 void Shader::use()
@@ -112,5 +120,37 @@ void Shader::setMat4(const char* uniform, const glm::mat4 val)
 GLint Shader::getUniformLocation(const char* uniform)
 {
     if (mUniformCache.contains(uniform)) return mUniformCache[uniform];
-    return mUniformCache[uniform] = glGetUniformLocation(mId, uniform);
+    GLuint location = mUniformCache[uniform] = glGetUniformLocation(mId, uniform);
+
+    #ifndef NDEBUG
+        if (location == -1)
+        {
+            std::cerr << "Warning: Could not find uniform " << uniform << " at shader of id " << mId << '\n';
+            std::cerr << "    DEGUG: Shader sources: ";
+            for (const auto src : mShaderSources) std::cerr << src << ' ';
+            std::cerr << '\n';
+        }
+    #endif
+
+    return location;
 }
+
+#ifndef NDEBUG
+    const char* getShaderTypeString(GLenum shaderType)
+    {
+        switch (shaderType)
+        {
+            case GL_VERTEX_SHADER:
+                return "Vertex";
+            case GL_FRAGMENT_SHADER:
+                return "Fragment";
+            case GL_GEOMETRY_SHADER:
+                return "Geometry";
+            case GL_TESS_CONTROL_SHADER:
+                return "Tesselation Control";
+            case GL_TESS_EVALUATION_SHADER:
+                return "Tesselation Evaluation:";
+        }
+        return "Unknown";
+    }
+#endif

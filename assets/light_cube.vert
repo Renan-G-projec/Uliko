@@ -7,6 +7,6 @@ uniform mat4 uCamera;
 
 void main()
 {
-    gl_Position = uCamera * uModel * vec4(aPos);
+    gl_Position = uCamera * uModel * vec4(aPos, 1.0f);
 }
 

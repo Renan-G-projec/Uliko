@@ -2,6 +2,7 @@
 #pragma once
 
 #include <glad/gl.h>
+#include <string>
 #include <unordered_map>
 #include <glm/mat4x4.hpp>
 #include <glm/vec3.hpp>
@@ -33,4 +34,8 @@ private:
     GLuint mId;
 
     GLint getUniformLocation(const char* uniform);
+
+    #ifndef NDEBUG
+        std::vector<std::string> mShaderSources;
+    #endif
 };

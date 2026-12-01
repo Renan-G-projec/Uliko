@@ -18,13 +18,12 @@ Mesh::Mesh(const std::vector<Vertex>& vertices, const std::vector<GLuint>& indic
     mEbo.unbind();
 };
 
-Mesh::Mesh(VAO&& vao, const std::vector<GLfloat>& vertices, const std::vector<GLuint>& indices)
-    :   mNumIndices{indices.size()},
+Mesh::Mesh(VAO&& vao, VBO&& vbo, EBO&& ebo, size_t numIndices)
+    :   mNumIndices{numIndices},
         mVao{std::move(vao)},
-        mVbo{vertices},
-        mEbo{indices}
+        mVbo{std::move(vbo)},
+        mEbo{std::move(ebo)}
 {
-    
 }
 
 void Mesh::bind()

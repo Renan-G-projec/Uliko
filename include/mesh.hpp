@@ -13,7 +13,7 @@ class Mesh
 {
 public:
     Mesh(const std::vector<Vertex>& vertices, const std::vector<GLuint>& indices);
-    Mesh(VAO&& vao, const std::vector<GLfloat>& vertices, const std::vector<GLuint>& indices); // This is a lower level constructor, the vao should be configured before
+    Mesh(VAO&& vao, VBO&& vbo, EBO&& ebo, size_t numIndices); // This is a lower level constructor, the vao should be configured before
     Mesh(Mesh&& other) = default;
     Mesh(const Mesh& other) = delete;
     ~Mesh() = default;

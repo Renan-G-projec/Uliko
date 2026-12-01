@@ -5,6 +5,7 @@
 #include <glad/gl.h>
 #include <GLFW/glfw3.h>
 #include <sys/types.h>
+#include <glm/gtc/matrix_transform.hpp>
 #include <assimp/Importer.hpp>
 #include <assimp/scene.h>
 #include <assimp/postprocess.h>
@@ -16,6 +17,46 @@
 #include "debug_camera.hpp"
 
 #define SKY_COLOR 0.25f, 0.45f, 0.75f, 1.0f
+
+std::vector<GLfloat> lightCubeVertices = 
+{
+    -0.1f, -0.1f, -0.1f,
+    0.1f, -0.1f, -0.1f, 
+    0.1f, 0.1f, -0.1f, 
+    -0.1f,0.1f, -0.1f, 
+
+    -0.1f, -0.1f, 0.1f,
+    0.1f, -0.1f, 0.1f, 
+    0.1f, 0.1f, 0.1f, 
+    -0.1f,0.1f, 0.1f, 
+};
+
+std::vector<GLuint> lightCubeIndices =
+{
+    // Back i think
+    0, 1, 2,
+    2, 3, 0,
+
+    // Left
+    0, 4, 3,
+    4, 7, 3,
+
+    // This should be bottom
+    0, 1, 4,
+    1, 5, 4,
+
+    // This one Right
+    1, 2, 6,
+    1, 6, 5,
+
+    // Top
+    7, 6, 3,
+    6, 2, 3,
+
+    // This the front
+    4, 5, 6,
+    6, 7, 4,
+};
 
 int main()
 {
@@ -48,9 +89,6 @@ int main()
     metal.loadFromFile("assets/metal.png", 1);
 
     Shader shader{"assets/main.vert", "assets/main.frag"};
-    shader.use();
-    shader.setInt("textureSlot", 0);
-    shader.setInt("textureSlotSecondMaterial", 1);
 
     ModelLoader loader;
     Model model = loader.loadModel("assets/box.fbx");
@@ -64,6 +102,17 @@ int main()
     float planeScalar = 0.0f;
     bool goingUp = false;
 
+    VAO lightVao;
+    lightVao.bind();
+    VBO lightVbo{lightCubeVertices};
+    lightVbo.bind();
+    EBO lightEbo{lightCubeIndices};
+    lightEbo.bind();
+    lightVao.defineAttribute(0, 3, GL_FLOAT, sizeof(GLfloat) * 3, reinterpret_cast<void*>(0));
+
+    Mesh lightCubeMesh{std::move(lightVao), std::move(lightVbo), std::move(lightEbo), lightCubeIndices.size()};
+
+    Shader lightCubeShader{"assets/light_cube.vert", "assets/light_cube.frag"};
 
     glEnable(GL_DEPTH_TEST);
     while (!glfwWindowShouldClose(window))
@@ -87,6 +136,10 @@ int main()
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         
         camera.update(dt);
+
+        shader.use();
+        shader.setInt("textureSlot", 0);
+        shader.setInt("textureSlotSecondMaterial", 1);
         shader.setMat4("camMatrix", camera.getMatrix());
         
         shader.setVec3("plane.normal", planeNormal);
@@ -95,6 +148,12 @@ int main()
         texture.use(0);
         metal.use(1);
         mesh->draw();
+
+        lightCubeShader.use();
+        lightCubeShader.setMat4("uCamera", camera.getMatrix());
+        lightCubeShader.setMat4("uModel", glm::translate(glm::mat4{1.0f}, glm::vec3{0.0f, 4.0f, 0.0f}));
+        lightCubeShader.setVec3("uLightColor", glm::vec3(1.0f, 1.0f, 1.0f));
+        lightCubeMesh.draw();
 
         glfwSwapBuffers(window);
     }
