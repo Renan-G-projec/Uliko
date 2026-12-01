@@ -33,3 +33,4 @@ struct OrthographicCamera
     glm::mat4 getOrthogonal() const;
     glm::mat4 getView() const;
 };
+
