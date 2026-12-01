@@ -14,6 +14,7 @@
 #include "texture.hpp"
 #include "shader.hpp"
 #include "mesh.hpp"
+#include "scene.hpp"
 #include "debug_camera.hpp"
 
 #define SKY_COLOR 0.25f, 0.45f, 0.75f, 1.0f
@@ -82,6 +83,9 @@ int main()
 
     DebugCamera camera{window};
 
+    Scene scene;
+    scene.ambientColor.r = 0.0f;
+
     Texture texture;
     texture.loadFromFile("assets/brick.png", 0);
 
@@ -144,6 +148,9 @@ int main()
         
         shader.setVec3("plane.normal", planeNormal);
         shader.setFloat("plane.scalar", planeScalar);
+
+        shader.setVec3("uAmbientColor", scene.ambientColor);
+        shader.setFloat("uAmbientIntensity", scene.ambientIntensity);
 
         texture.use(0);
         metal.use(1);

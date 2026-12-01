@@ -4,6 +4,9 @@ in vec2 iUV;
 in vec3 iPos;
 out vec4 FragColor;
 
+uniform vec3 uAmbientColor;
+uniform float uAmbientIntensity;
+
 uniform sampler2D textureSlot;
 uniform sampler2D textureSlotSecondMaterial;
 
@@ -23,13 +26,15 @@ float distanceToPlane()
 
 void main()
 {
+    vec3 globalAmbientLight = uAmbientColor * uAmbientIntensity;
+
     if (distanceToPlane() > 0)
     {
-        FragColor = texture(textureSlot, iUV);
+        FragColor = texture(textureSlot, iUV) * vec4(globalAmbientLight, 1.0f);
     }
     else
     {
-        FragColor = texture(textureSlotSecondMaterial, iUV);
+        FragColor = texture(textureSlotSecondMaterial, iUV) * vec4(globalAmbientLight, 1.0f);
     }
 }
 
