@@ -138,6 +138,8 @@ int main()
         shader.setVec3("plane.normal", planeNormal);
         shader.setFloat("plane.scalar", planeScalar);
 
+        texture.use(0);
+        metal.use(1);
         mesh->draw();
 
         glfwSwapBuffers(window);

@@ -69,8 +69,7 @@ Model ModelLoader::loadModel(const std::string &path)
             }
         }
 
-        model.meshes.emplace_back(std::move(meshVertices),
-                                  std::move(meshIndices));
+        model.meshes.emplace_back(meshVertices, meshIndices);
 
         int16_t textureIndex = -1;
         /*

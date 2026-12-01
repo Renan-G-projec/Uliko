@@ -1,12 +1,11 @@
 // Ad Maiorem Dei Gloriam!
 #include "mesh.hpp"
 
-Mesh::Mesh(std::vector<Vertex>&& vertices, std::vector<GLuint>&& indices)
-    :   mVertices{std::move(vertices)}, 
-        mIndices{std::move(indices)},
+Mesh::Mesh(const std::vector<Vertex>& vertices, const std::vector<GLuint>& indices)
+    :   mNumIndices{indices.size()},
         mVao{},
-        mVbo{mVertices},
-        mEbo{mIndices} 
+        mVbo{vertices},
+        mEbo{indices}
 {
     mVao.bind();
     mVbo.bind();
@@ -19,8 +18,27 @@ Mesh::Mesh(std::vector<Vertex>&& vertices, std::vector<GLuint>&& indices)
     mEbo.unbind();
 };
 
+Mesh::Mesh(VAO&& vao, const std::vector<GLfloat>& vertices, const std::vector<GLuint>& indices)
+    :   mNumIndices{indices.size()},
+        mVao{std::move(vao)},
+        mVbo{vertices},
+        mEbo{indices}
+{
+    
+}
+
+void Mesh::bind()
+{
+    mVao.bind();
+}
+
 void Mesh::draw()
 {
     mVao.bind();
-    glDrawElements(GL_TRIANGLES, mIndices.size(), GL_UNSIGNED_INT, static_cast<void*>(0));
+    glDrawElements(GL_TRIANGLES, mNumIndices, GL_UNSIGNED_INT, static_cast<void*>(0));
+}
+
+void Mesh::unbind()
+{
+    mVao.unbind();
 }

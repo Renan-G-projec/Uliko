@@ -16,7 +16,7 @@ public:
     void setWrap(GLint wrapX = GL_REPEAT, GLint wrapY = GL_REPEAT);
 
     void bind();
-    void use(GLuint slot);
+    void use(GLuint slot = 0);
     void unbind();
 
 private:
