@@ -10,15 +10,12 @@ uniform vec3 uViewerPos;
 uniform vec3 uAmbientColor;
 uniform float uAmbientIntensity;
 
-uniform sampler2D textureSlot;
-uniform sampler2D textureSlotSecondMaterial;
-
-struct Plane 
-{
-    vec3 normal;
-    float scalar; 
-};
-uniform Plane plane;
+//struct Plane 
+//{
+//    vec3 normal;
+//    float scalar; 
+//};
+//uniform Plane plane;
 
 struct PointLight 
 {
@@ -30,16 +27,18 @@ uniform PointLight uPointLight;
 
 struct Material
 {
-    int shininess;
+    sampler2D albedo;
+    float shininess;
 };
 uniform Material uMaterial;
 
 ///// okkk so we define a cut plane to transition between the 2 materials
 // Then we tween the distance which would be the scalar, if the plane is passed we switch to the second material 
-float distanceToPlane()
-{
-    return dot(normalize(plane.normal), iPos) - plane.scalar;
-}
+
+//float distanceToPlane()
+//{
+//    return dot(normalize(plane.normal), iPos) - plane.scalar;
+//}
 
 void main()
 {
@@ -53,13 +52,6 @@ void main()
     float pointLightSpecular = pow(max(0.0f, dot(reflect(-lightDir, viewerDir), viewerDir)), uMaterial.shininess);
     vec3 pointLight = uPointLight.color * (pointLightAmbient + pointLightDiffuse + pointLightSpecular);
 
-    if (distanceToPlane() > 0)
-    {
-        FragColor = texture(textureSlot, iUV) * vec4(globalAmbientLight + pointLight, 1.0f);
-    }
-    else
-    {
-        FragColor = texture(textureSlotSecondMaterial, iUV) * vec4(globalAmbientLight + pointLight, 1.0f);
-    }
+    FragColor = texture(uMaterial.albedo, iUV) * vec4(globalAmbientLight + pointLight, 1.0f);
 }
 

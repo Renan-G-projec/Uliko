@@ -12,6 +12,7 @@
 
 #include "model_loader.hpp"
 #include "texture.hpp"
+#include "material.hpp"
 #include "shader.hpp"
 #include "mesh.hpp"
 #include "scene.hpp"
@@ -90,12 +91,6 @@ int main()
     PointLight pointLight;
     pointLight.position = {0.0f, 4.0f, 4.0f};
 
-    Texture texture;
-    texture.loadFromFile("assets/brick.png", 0);
-
-    Texture metal;
-    metal.loadFromFile("assets/metal.png", 1);
-
     Shader shader{"assets/main.vert", "assets/main.frag"};
 
     ModelLoader loader;
@@ -105,10 +100,6 @@ int main()
 
     glfwSwapInterval(1);
     float previousTime = glfwGetTime();
-
-    glm::vec3 planeNormal = {0.0f, 1.0f, 0.0f};
-    float planeScalar = 0.0f;
-    bool goingUp = false;
 
     VAO lightVao;
     lightVao.bind();
@@ -122,6 +113,11 @@ int main()
 
     Shader lightCubeShader{"assets/light_cube.vert", "assets/light_cube.frag"};
 
+    Texture wood;
+    wood.loadFromFile("assets/brick.png");
+
+    RenderMaterial material{&wood, &shader, 16};
+
     glEnable(GL_DEPTH_TEST);
     while (!glfwWindowShouldClose(window))
     {
@@ -130,40 +126,20 @@ int main()
         float dt = glfwGetTime() - previousTime;
         previousTime = glfwGetTime();
 
-        if (goingUp)
-        {
-            planeScalar += dt;
-            if (planeScalar >= 1.0f) goingUp = false;
-        }
-        else 
-        {
-            planeScalar -= dt;
-            if (planeScalar <= -1.0f) goingUp = true;
-        }
         glClearColor(SKY_COLOR);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         
         camera.update(dt);
 
-        shader.use();
-        shader.setInt("textureSlot", 0);
-        shader.setInt("textureSlotSecondMaterial", 1);
+        material.use(scene);
         shader.setMat4("uModel", glm::mat4(1.0f));;
         shader.setMat4("uCamera", camera.getMatrix());
-        
-        shader.setVec3("plane.normal", planeNormal);
-        shader.setFloat("plane.scalar", planeScalar);
-
-        shader.setVec3("uAmbientColor", scene.ambientColor);
-        shader.setFloat("uAmbientIntensity", scene.ambientIntensity);
 
         shader.setVec3("uPointLight.position", pointLight.position);
         shader.setVec3("uPointLight.color", pointLight.color);
         shader.setFloat("uPointLight.intensity", pointLight.intensity);
         shader.setInt("uMaterial.shininess", 64);
 
-        texture.use(0);
-        metal.use(1);
         mesh->draw();
 
         lightCubeShader.use();
