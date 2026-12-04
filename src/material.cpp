@@ -3,15 +3,15 @@
 
 void RenderMaterial::use(const Scene& scene)
 {
-    shader->use();
+    pShader->use();
     
-    albedo->use(0);
-    specular->use(1);
+    pAlbedo->use(0);
+    pSpecular->use(1);
 
-    shader->setInt("uMaterial.albedo", 0);
-    shader->setInt("uMaterial.specular", 1);
-    shader->setFloat("uMaterial.specularIntensity", specularIntensity);
-    shader->setFloat("uMaterial.shininess", shininess);
-    shader->setVec3("uAmbientColor", scene.ambientColor);
-    shader->setFloat("uAmbientIntensity", scene.ambientIntensity);
+    pShader->setInt("uMaterial.albedo", 0);
+    pShader->setInt("uMaterial.specular", 1);
+    pShader->setFloat("uMaterial.specularIntensity", mSpecularIntensity);
+    pShader->setFloat("uMaterial.shininess", mShininess);
+    pShader->setVec3("uAmbientColor", scene.ambientColor);
+    pShader->setFloat("uAmbientIntensity", scene.ambientIntensity);
 }

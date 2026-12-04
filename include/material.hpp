@@ -10,16 +10,21 @@ class RenderMaterial
 {
 public:
     RenderMaterial(Texture* albedo, Texture* specular, Shader* shader, const GLfloat specularIntensity, const GLfloat shininess)
-        : albedo{albedo}, specular{specular}, shader{shader}, specularIntensity{specularIntensity}, shininess{shininess} {}
-    RenderMaterial(const RenderMaterial&& other) = delete;
+        : pAlbedo{albedo}, pSpecular{specular}, pShader{shader}, mSpecularIntensity{specularIntensity}, mShininess{shininess} {}
 
     virtual void use(const Scene& scene);
 
-private:
-    Texture* albedo;
-    Texture* specular;
-    Shader* shader;
+    Texture* getAlbedo() const { return pAlbedo; }
+    Texture* getSpecular() const { return pSpecular; }
 
-    GLfloat specularIntensity;
-    GLfloat shininess;
+    GLfloat getSpecularIntensity() const { return mSpecularIntensity; }
+    GLfloat getShininess() const { return mShininess; }
+
+protected:
+    Texture* pAlbedo;
+    Texture* pSpecular;
+    Shader* pShader;
+
+    GLfloat mSpecularIntensity;
+    GLfloat mShininess;
 };

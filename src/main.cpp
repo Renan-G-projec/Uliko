@@ -13,6 +13,7 @@
 #include "model_loader.hpp"
 #include "texture.hpp"
 #include "material.hpp"
+#include "transition_material.hpp"
 #include "shader.hpp"
 #include "mesh.hpp"
 #include "scene.hpp"
@@ -91,7 +92,7 @@ int main()
     PointLight pointLight;
     pointLight.position = {4.0f, 4.0f, 4.0f};
 
-    Shader shader{"assets/main.vert", "assets/main.frag"};
+    Shader shader{"assets/main.vert", "assets/transition.frag"};
 
     ModelLoader loader;
     Model model = loader.loadModel("assets/box.fbx");
@@ -119,15 +120,26 @@ int main()
     Texture metalSpecular;
     metalSpecular.loadFromFile("assets/metal_specular.png");
 
-    RenderMaterial material{&metal, &metalSpecular, &shader, 16, 256};
+    RenderMaterial metalMaterial{&metal, &metalSpecular, &shader, 16, 256};
+
+    Texture wood;
+    wood.loadFromFile("assets/wood.png");
+    
+    Texture woodSpecular;
+    woodSpecular.loadFromFile("assets/wood_specular.png");
+
+    RenderMaterial woodMaterial{&wood, &woodSpecular, &shader, 1, 32};
+
+    TransitionRenderMaterial material{metalMaterial, &woodMaterial, &shader, glm::vec3{0.0f, 1.0f, 0.0f}};
 
     glEnable(GL_DEPTH_TEST);
     while (!glfwWindowShouldClose(window))
     {
         glfwPollEvents();
 
-        float dt = glfwGetTime() - previousTime;
-        previousTime = glfwGetTime();
+        float currentTime = glfwGetTime();
+        float dt = currentTime - previousTime;
+        previousTime = currentTime;
 
         glClearColor(SKY_COLOR);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -135,6 +147,7 @@ int main()
         camera.update(dt);
 
         material.use(scene);
+        material.update(currentTime);
         shader.setMat4("uModel", glm::mat4(1.0f));;
         shader.setMat4("uCamera", camera.getMatrix());
         shader.setVec3("uViewerPos", camera.getPosition());

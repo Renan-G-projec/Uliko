@@ -10,13 +10,6 @@ uniform vec3 uViewerPos;
 uniform vec3 uAmbientColor;
 uniform float uAmbientIntensity;
 
-//struct Plane 
-//{
-//    vec3 normal;
-//    float scalar; 
-//};
-//uniform Plane plane;
-
 struct PointLight 
 {
     vec3 position;
@@ -33,14 +26,6 @@ struct Material
     float shininess;
 };
 uniform Material uMaterial;
-
-///// okkk so we define a cut plane to transition between the 2 materials
-// Then we tween the distance which would be the scalar, if the plane is passed we switch to the second material 
-
-//float distanceToPlane()
-//{
-//    return dot(normalize(plane.normal), iPos) - plane.scalar;
-//}
 
 void main()
 {
