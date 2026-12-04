@@ -86,10 +86,10 @@ int main()
     DebugCamera camera{window};
 
     Scene scene;
-    scene.ambientColor.r = 0.0f;
+    scene.ambientIntensity = 0.0f;
 
     PointLight pointLight;
-    pointLight.position = {0.0f, 4.0f, 4.0f};
+    pointLight.position = {4.0f, 4.0f, 4.0f};
 
     Shader shader{"assets/main.vert", "assets/main.frag"};
 
@@ -113,10 +113,13 @@ int main()
 
     Shader lightCubeShader{"assets/light_cube.vert", "assets/light_cube.frag"};
 
-    Texture wood;
-    wood.loadFromFile("assets/brick.png");
+    Texture metal;
+    metal.loadFromFile("assets/metal.png");
 
-    RenderMaterial material{&wood, &shader, 16};
+    Texture metalSpecular;
+    metalSpecular.loadFromFile("assets/metal_specular.png");
+
+    RenderMaterial material{&metal, &metalSpecular, &shader, 16, 256};
 
     glEnable(GL_DEPTH_TEST);
     while (!glfwWindowShouldClose(window))
@@ -134,18 +137,19 @@ int main()
         material.use(scene);
         shader.setMat4("uModel", glm::mat4(1.0f));;
         shader.setMat4("uCamera", camera.getMatrix());
+        shader.setVec3("uViewerPos", camera.getPosition());
 
         shader.setVec3("uPointLight.position", pointLight.position);
         shader.setVec3("uPointLight.color", pointLight.color);
         shader.setFloat("uPointLight.intensity", pointLight.intensity);
-        shader.setInt("uMaterial.shininess", 64);
 
         mesh->draw();
 
         lightCubeShader.use();
         lightCubeShader.setMat4("uCamera", camera.getMatrix());
-        lightCubeShader.setMat4("uModel", glm::translate(glm::mat4{1.0f}, glm::vec3{0.0f, 4.0f, 0.0f}));
+        lightCubeShader.setMat4("uModel", glm::translate(glm::mat4{1.0f}, glm::vec3{4.0f, 4.0f, 4.0f}));
         lightCubeShader.setVec3("uLightColor", glm::vec3(1.0f, 1.0f, 1.0f));
+
         lightCubeMesh.draw();
 
         glfwSwapBuffers(window);

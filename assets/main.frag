@@ -28,6 +28,8 @@ uniform PointLight uPointLight;
 struct Material
 {
     sampler2D albedo;
+    sampler2D specular;
+    float specularIntensity;
     float shininess;
 };
 uniform Material uMaterial;
@@ -49,7 +51,7 @@ void main()
     
     float pointLightAmbient = uPointLight.intensity;
     float pointLightDiffuse = max(0.0f, dot(normalize(iNormal), lightDir));
-    float pointLightSpecular = pow(max(0.0f, dot(reflect(-lightDir, viewerDir), viewerDir)), uMaterial.shininess);
+    float pointLightSpecular = pow(max(0.0f, dot(reflect(-lightDir, normalize(iNormal)), viewerDir)), uMaterial.shininess) * uMaterial.specularIntensity * float(texture(uMaterial.specular, iUV));
     vec3 pointLight = uPointLight.color * (pointLightAmbient + pointLightDiffuse + pointLightSpecular);
 
     FragColor = texture(uMaterial.albedo, iUV) * vec4(globalAmbientLight + pointLight, 1.0f);

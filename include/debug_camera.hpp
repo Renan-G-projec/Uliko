@@ -39,6 +39,11 @@ public:
         return mCamera.getMatrix();
     }
 
+    glm::vec3 getPosition() const
+    {
+        return mCamera.position;
+    }
+
 private:
     PerspectiveCamera mCamera;
     float mSpeed, mSensitivity;
