@@ -25,13 +25,13 @@ fetchcontent_declare(
     GIT_TAG master
 )
 
-#fetchcontent_declare(
-#    bullet3
-#    GIT_REPOSITORY https://github.com/bulletphysics/bullet3.git
-#    GIT_TAG master
-#)
+fetchcontent_declare(
+    bullet3
+    GIT_REPOSITORY https://github.com/bulletphysics/bullet3.git
+    GIT_TAG master
+)
 
-fetchcontent_makeavailable(glfw glm)
+fetchcontent_makeavailable(glfw glm bullet3)
 
 # Actual compiling
 add_executable(Uliko)
@@ -63,6 +63,16 @@ target_include_directories(Uliko PRIVATE
     "include"
     "external/glad/include"
     "external/stb"
+    "${bullet3_SOURCE_DIR}/src"
 )
 
-target_link_libraries(Uliko PRIVATE glfw glm assimp OpenGL::GL)
+target_link_libraries(
+    Uliko PRIVATE
+    glfw
+    glm
+    assimp
+    BulletDynamics
+    BulletCollision
+    LinearMath
+    OpenGL::GL
+)

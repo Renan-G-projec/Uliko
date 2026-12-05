@@ -10,6 +10,19 @@
 #include <assimp/scene.h>
 #include <assimp/postprocess.h>
 
+#include <btBulletCollisionCommon.h>
+#include <btBulletDynamicsCommon.h>
+
+#include "BulletCollision/BroadphaseCollision/btDbvtBroadphase.h"
+#include "BulletCollision/BroadphaseCollision/btDispatcher.h"
+#include "BulletCollision/CollisionDispatch/btCollisionConfiguration.h"
+#include "BulletCollision/CollisionDispatch/btCollisionDispatcher.h"
+#include "BulletCollision/CollisionDispatch/btDefaultCollisionConfiguration.h"
+#include "BulletCollision/CollisionShapes/btStaticPlaneShape.h"
+#include "BulletDynamics/ConstraintSolver/btSequentialImpulseConstraintSolver.h"
+#include "BulletDynamics/Dynamics/btDiscreteDynamicsWorld.h"
+#include "BulletDynamics/Dynamics/btRigidBody.h"
+#include "camera.hpp"
 #include "model_loader.hpp"
 #include "texture.hpp"
 #include "uliko_object.hpp"
@@ -133,7 +146,24 @@ int main()
     RenderMaterial woodMaterial{&wood, &woodSpecular, &materialShader, 1, 32};
 
     TransitionRenderMaterial material{metalMaterial, &transitionShader, glm::vec3{0.0f, 1.0f, 0.0f}};
-    UlikoObject box{&model, &material};
+    
+    btDefaultCollisionConfiguration collisionConfiguration = btDefaultCollisionConfiguration();
+    btCollisionDispatcher dispatcher{btCollisionDispatcher(&collisionConfiguration)};
+    btDbvtBroadphase broadphase{};
+    btSequentialImpulseConstraintSolver solver{};
+
+    btDiscreteDynamicsWorld physicsWorld{&dispatcher, &broadphase, &solver, &collisionConfiguration};
+    btStaticPlaneShape floorShape{{0.0f, 1.0f, 0.0f}, -2.0f};
+    btRigidBody floor{0, nullptr, &floorShape};
+
+    physicsWorld.addRigidBody(&floor);
+
+    std::vector<UlikoObject> boxes;
+    boxes.reserve(100);
+    for (int boxIdx = 0; boxIdx < 100; ++boxIdx)
+    {
+        boxes.push_back(UlikoObject{{boxIdx / 10.0 * 1.0f, 0.0f, boxIdx % 10 * 1.0f}, {1.0f, 1.0f, 1.0f}, {0.0f, 0.0f, 0.0f}, &model, &material});
+    }
 
     glEnable(GL_DEPTH_TEST);
     while (!glfwWindowShouldClose(window))
@@ -149,10 +179,14 @@ int main()
         
         camera.update(dt);
 
-        if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS) material.transitionTo(&woodMaterial, 20.0f);
+        if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS) material.transitionTo(&woodMaterial,500.0f);
+        physicsWorld.stepSimulation(dt);
         
-        box.update(dt);
-        box.draw(scene, camera.getStruct());
+        for (auto& box : boxes)
+        {
+            box.update(dt);
+            box.draw(scene, camera.getStruct());
+        }
 
         lightCubeShader.use();
         lightCubeShader.setMat4("uCamera", camera.getMatrix());
