@@ -36,6 +36,11 @@ void TransitionRenderMaterial::use(const Scene& scene)
 
         pTransitionShader->setVec3("uAmbientColor", scene.ambientColor);
         pTransitionShader->setFloat("uAmbientIntensity", scene.ambientIntensity);
+
+
+        pTransitionShader->setVec3("uPointLight.position", scene.pointLights[0].position);
+        pTransitionShader->setVec3("uPointLight.color", scene.pointLights[0].color);
+        pTransitionShader->setFloat("uPointLight.intensity", scene.pointLights[0].intensity);
     }
     else 
     {
@@ -43,10 +48,9 @@ void TransitionRenderMaterial::use(const Scene& scene)
     }
 }
 
-void TransitionRenderMaterial::update(const float time)
+void TransitionRenderMaterial::update(const float dt)
 {
-    const float dt = time - mProgramTime;
-    mProgramTime = time;
+    mProgramTime += dt;
 
     if (mTransitioning)
     {

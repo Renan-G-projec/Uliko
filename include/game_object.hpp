@@ -15,13 +15,13 @@ public:
     GameObject(glm::vec3 position, glm::vec3 scale, glm::vec3 rotation, Model* model, RenderMaterial* material)
         : mPosition{position}, mScale{scale}, mRotation{rotation}, pModel{model}, pMaterial{material} {}
 
-    void update(float dt);
-    void draw(const Scene& scene, const PerspectiveCamera& camera);
+    virtual void update(float dt);
+    virtual void draw(const Scene& scene, const PerspectiveCamera& camera);
 
     void setMaterial(RenderMaterial* material) { pMaterial = material; }
     glm::mat4 getModelMatrix() const;
 
-private:
+protected:
     glm::vec3 mPosition{0.0f, 0.0f, 0.0f};
     glm::vec3 mScale{1.0f, 1.0f, 1.0f};
     glm::vec3 mRotation{0.0f, 0.0f, 0.0f};

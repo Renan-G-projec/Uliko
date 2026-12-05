@@ -17,7 +17,8 @@ glm::mat4 GameObject::getModelMatrix() const
 
 void GameObject::draw(const Scene& scene, const PerspectiveCamera& camera)
 {
-    if (!pModel || !pMaterial) return; pMaterial->use(scene);
+    if (!pModel || !pMaterial) return; 
+    pMaterial->use(scene);
 
     pMaterial->getShader()->setMat4("uModel", getModelMatrix());
     pMaterial->getShader()->setMat4("uCamera", camera.getMatrix());
@@ -32,3 +33,5 @@ void GameObject::draw(const Scene& scene, const PerspectiveCamera& camera)
         pModel->meshes[part.meshIndex].draw();
     }
 };
+
+void GameObject::update(float dt) {}

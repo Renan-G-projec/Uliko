@@ -12,7 +12,7 @@
 
 #include "model_loader.hpp"
 #include "texture.hpp"
-#include "game_object.hpp"
+#include "uliko_object.hpp"
 #include "material.hpp"
 #include "transition_material.hpp"
 #include "shader.hpp"
@@ -133,7 +133,7 @@ int main()
     RenderMaterial woodMaterial{&wood, &woodSpecular, &materialShader, 1, 32};
 
     TransitionRenderMaterial material{metalMaterial, &transitionShader, glm::vec3{0.0f, 1.0f, 0.0f}};
-    GameObject box{&model, &woodMaterial};
+    UlikoObject box{&model, &material};
 
     glEnable(GL_DEPTH_TEST);
     while (!glfwWindowShouldClose(window))
@@ -151,8 +151,8 @@ int main()
 
         if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS) material.transitionTo(&woodMaterial, 20.0f);
         
+        box.update(dt);
         box.draw(scene, camera.getStruct());
-
 
         lightCubeShader.use();
         lightCubeShader.setMat4("uCamera", camera.getMatrix());

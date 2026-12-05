@@ -12,12 +12,14 @@ public:
     {};
 
     virtual void use(const Scene& scene) override;
-    void update(const float time);
+    void update(const float dt);
 
     // Returns if it successifully started a transition.. Should fail if it is alreary transitioning;
     bool transitionTo(RenderMaterial* material, float timeToTransition);
 
     bool isTransitioning() const { return mTransitioning; }
+
+    virtual Shader* getShader() const override { return mTransitioning ? pTransitionShader : pShader; }
 
 protected:
     float mProgramTime{0.0f};
