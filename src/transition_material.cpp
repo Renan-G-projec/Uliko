@@ -3,34 +3,81 @@
 
 void TransitionRenderMaterial::use(const Scene& scene)
 {
-    pShader->use();
-    pShader->setFloat("uTime", mTime);
+    if (mTransitioning && pNewMaterial)
+    {
+        pTransitionShader->use();
+        pTransitionShader->setFloat("uTime", mProgramTime);
 
-    pShader->setVec3("uPlane.normal", mDirection);
-    pShader->setFloat("uPlane.scalar", mProgress);
-    pShader->setFloat("uTime", mTime);
-    
-    pAlbedo->use(0);
-    pSpecular->use(1);
+        pTransitionShader->setVec3("uPlane.normal", mDirection);
+        pTransitionShader->setFloat("uPlane.scalar", mProgress);
+        pTransitionShader->setFloat("uTime", mProgramTime);
 
-    pNewMaterial->getAlbedo()->use(2);
-    pNewMaterial->getAlbedo()->use(3);
+        pTransitionShader->setVec3("uMaterialOverlayColor", mTransitionOverlayColor);
+        pTransitionShader->setFloat("uMaterialOverlayColorIntesity", mTransitionOverlayIntensity);
 
-    pShader->setInt("uOldMaterial.albedo", 0);
-    pShader->setInt("uOldMaterial.specular", 1);
-    pShader->setFloat("uOldMaterial.specularIntensity", mSpecularIntensity);
-    pShader->setFloat("uOldMaterial.shininess", mShininess);
+        pTransitionShader->setVec3("uTransitionBorderColor", mBorderColor);
+        pTransitionShader->setFloat("uTransitionBorderSize", mBorderSize);
+        
+        pAlbedo->use(0);
+        pSpecular->use(1);
 
-    pShader->setInt("uNewMaterial.albedo", 2);
-    pShader->setInt("uNewMaterial.specular", 3);
-    pShader->setFloat("uNewMaterial.specularIntensity", pNewMaterial->getSpecularIntensity());
-    pShader->setFloat("uNewMaterial.shininess", pNewMaterial->getShininess());
+        pNewMaterial->getAlbedo()->use(2);
+        pNewMaterial->getSpecular()->use(3);
 
-    pShader->setVec3("uAmbientColor", scene.ambientColor);
-    pShader->setFloat("uAmbientIntensity", scene.ambientIntensity);
+        pTransitionShader->setInt("uOldMaterial.albedo", 0);
+        pTransitionShader->setInt("uOldMaterial.specular", 1);
+        pTransitionShader->setFloat("uOldMaterial.specularIntensity", mSpecularIntensity);
+        pTransitionShader->setFloat("uOldMaterial.shininess", mShininess);
+
+        pTransitionShader->setInt("uNewMaterial.albedo", 2);
+        pTransitionShader->setInt("uNewMaterial.specular", 3);
+        pTransitionShader->setFloat("uNewMaterial.specularIntensity", pNewMaterial->getSpecularIntensity());
+        pTransitionShader->setFloat("uNewMaterial.shininess", pNewMaterial->getShininess());
+
+        pTransitionShader->setVec3("uAmbientColor", scene.ambientColor);
+        pTransitionShader->setFloat("uAmbientIntensity", scene.ambientIntensity);
+    }
+    else 
+    {
+        RenderMaterial::use(scene);
+    }
 }
 
 void TransitionRenderMaterial::update(const float time)
 {
-    mTime = time;
+    const float dt = time - mProgramTime;
+    mProgramTime = time;
+
+    if (mTransitioning)
+    {
+        mTimerToTransition -= dt;
+    }
+
+    mProgress = 1.0f - (mTimerToTransition / mTimeToTransition);
+
+    if (mTransitioning && mTimerToTransition < 0.0f)
+    {
+        pAlbedo = pNewMaterial->getAlbedo();
+        pSpecular = pNewMaterial->getSpecular();
+        pShader = pNewMaterial->getShader();
+
+        mSpecularIntensity = pNewMaterial->getSpecularIntensity();
+        mShininess = pNewMaterial->getShininess();
+
+        mTransitioning = false;
+    }
+}
+
+bool TransitionRenderMaterial::transitionTo(RenderMaterial* material, float timeToTransition)
+{
+    if (mTransitioning || !material) return false;
+
+    mProgress = 0.0f;
+    mTimeToTransition = timeToTransition;
+    mTimerToTransition = mTimeToTransition;
+    mTransitioning = true;
+
+    pNewMaterial = material;
+
+    return true;
 }

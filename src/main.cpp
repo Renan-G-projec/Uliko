@@ -92,7 +92,8 @@ int main()
     PointLight pointLight;
     pointLight.position = {4.0f, 4.0f, 4.0f};
 
-    Shader shader{"assets/main.vert", "assets/transition.frag"};
+    Shader transitionShader{"assets/main.vert", "assets/transition.frag"};
+    Shader materialShader{"assets/main.vert", "assets/main.frag"};
 
     ModelLoader loader;
     Model model = loader.loadModel("assets/box.fbx");
@@ -120,7 +121,7 @@ int main()
     Texture metalSpecular;
     metalSpecular.loadFromFile("assets/metal_specular.png");
 
-    RenderMaterial metalMaterial{&metal, &metalSpecular, &shader, 16, 256};
+    RenderMaterial metalMaterial{&metal, &metalSpecular, &materialShader, 16, 256};
 
     Texture wood;
     wood.loadFromFile("assets/wood.png");
@@ -128,9 +129,9 @@ int main()
     Texture woodSpecular;
     woodSpecular.loadFromFile("assets/wood_specular.png");
 
-    RenderMaterial woodMaterial{&wood, &woodSpecular, &shader, 1, 32};
+    RenderMaterial woodMaterial{&wood, &woodSpecular, &materialShader, 1, 32};
 
-    TransitionRenderMaterial material{metalMaterial, &woodMaterial, &shader, glm::vec3{0.0f, 1.0f, 0.0f}};
+    TransitionRenderMaterial material{metalMaterial, &transitionShader, glm::vec3{0.0f, 1.0f, 0.0f}};
 
     glEnable(GL_DEPTH_TEST);
     while (!glfwWindowShouldClose(window))
@@ -146,16 +147,33 @@ int main()
         
         camera.update(dt);
 
+        if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS) material.transitionTo(&woodMaterial, 20.0f);
+
         material.use(scene);
         material.update(currentTime);
-        shader.setMat4("uModel", glm::mat4(1.0f));;
-        shader.setMat4("uCamera", camera.getMatrix());
-        shader.setVec3("uViewerPos", camera.getPosition());
+        
+        if (material.isTransitioning())
+        {
+            transitionShader.setMat4("uModel", glm::mat4(1.0f));;
+            transitionShader.setMat4("uCamera", camera.getMatrix());
+            transitionShader.setVec3("uViewerPos", camera.getPosition());
 
-        shader.setVec3("uPointLight.position", pointLight.position);
-        shader.setVec3("uPointLight.color", pointLight.color);
-        shader.setFloat("uPointLight.intensity", pointLight.intensity);
+            transitionShader.setVec3("uPointLight.position", pointLight.position);
+            transitionShader.setVec3("uPointLight.color", pointLight.color);
+            transitionShader.setFloat("uPointLight.intensity", pointLight.intensity);
+        }
+        else
+        {
+            materialShader.setMat4("uModel", glm::mat4(1.0f));;
+            materialShader.setMat4("uCamera", camera.getMatrix());
+            materialShader.setVec3("uViewerPos", camera.getPosition());
 
+            materialShader.setVec3("uPointLight.position", pointLight.position);
+            materialShader.setVec3("uPointLight.color", pointLight.color);
+            materialShader.setFloat("uPointLight.intensity", pointLight.intensity);
+        }
+
+        
         mesh->draw();
 
         lightCubeShader.use();

@@ -7,23 +7,33 @@
 class TransitionRenderMaterial : public RenderMaterial
 {
 public:
-    TransitionRenderMaterial(const RenderMaterial& materialToChange, RenderMaterial* newMaterial, Shader* transitionShader, const glm::vec3& direction)
-        : RenderMaterial(materialToChange), mDirection{direction}, pNewMaterial{newMaterial}
-    {
-        pShader = transitionShader;
-    };
+    TransitionRenderMaterial(const RenderMaterial& materialToChange, Shader* transitionShader, const glm::vec3& direction)
+        : RenderMaterial(materialToChange), mDirection{direction}, pNewMaterial{nullptr}, pTransitionShader{transitionShader}
+    {};
 
     virtual void use(const Scene& scene) override;
     void update(const float time);
 
-    bool isFinished() const { return mIsFinished; }
+    // Returns if it successifully started a transition.. Should fail if it is alreary transitioning;
+    bool transitionTo(RenderMaterial* material, float timeToTransition);
+
+    bool isTransitioning() const { return mTransitioning; }
 
 protected:
-    float mTime{0.0f};
+    float mProgramTime{0.0f};
     float mProgress{0.0f};
-    bool mIsFinished{false};
-    glm::vec3 mDirection;
+    float mTimeToTransition;
+    float mTimerToTransition;
+    bool mTransitioning{false};
 
+    GLfloat mBorderSize = 0.02f;
+    glm::vec3 mBorderColor = { 1.0f, 1.0f, 1.0f };
+
+    GLfloat mTransitionOverlayIntensity = 0.1f;
+    glm::vec3 mTransitionOverlayColor = {1.0f, 0.2f, 1.0f};
+
+    glm::vec3 mDirection {0.0f, 1.0f, 0.0f};
+    Shader* pTransitionShader;
     RenderMaterial* pNewMaterial;
 };
 

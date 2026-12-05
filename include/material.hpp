@@ -16,6 +16,7 @@ public:
 
     Texture* getAlbedo() const { return pAlbedo; }
     Texture* getSpecular() const { return pSpecular; }
+    Shader* getShader() const { return pShader; }
 
     GLfloat getSpecularIntensity() const { return mSpecularIntensity; }
     GLfloat getShininess() const { return mShininess; }

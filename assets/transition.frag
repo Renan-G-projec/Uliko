@@ -45,6 +45,12 @@ uniform Material uOldMaterial;
 uniform Material uNewMaterial;
 uniform float uTime;
 
+uniform vec3 uMaterialOverlayColor;
+uniform float uMaterialOverlayColorIntesity;
+
+uniform vec3 uTransitionBorderColor;
+uniform float uTransitionBorderSize;
+
 void main()
 {
     vec3 lightDir = normalize(uPointLight.position - iPos);
@@ -52,21 +58,39 @@ void main()
 
     vec3 globalAmbientLight = uAmbientColor * uAmbientIntensity;
 
-    vec3 posOnPlane = iPos - uPlane.normal * dot(iPos, uPlane.normal);
-    
-    float wavePhase1 = posOnPlane.x * 40.0 + 4.0 * uTime;
-    float wavePhase2 = posOnPlane.y * 30.0 + 2.0 * uTime;
-    float wavePhase3 = posOnPlane.z * 35.0 + 3.0 * uTime;
-    float waveContribution = sin(wavePhase1 + wavePhase2 + wavePhase3) * 0.02;
+    vec3 planeNormal = normalize(uPlane.normal);
 
-    if (distanceToPlane() + waveContribution < 0) // OLD MATERIAL
+    vec3 virtualXAxis = normalize(cross(
+        abs(planeNormal.z) < 0.99
+            ? vec3(0.0, 0.0, 1.0)
+            : vec3(0.0, 1.0, 0.0),
+        planeNormal
+    ));
+
+    vec3 virtualYAxis = normalize(cross(planeNormal, virtualXAxis));
+    vec3 posOnPlane = iPos - uPlane.normal * distanceToPlane();
+
+    float xCoord = dot(posOnPlane, virtualXAxis);
+    float yCoord = dot(posOnPlane, virtualYAxis);
+
+    float wavePhase1 = xCoord * 30.0 + 4.0 * uTime;
+    float wavePhase2 = yCoord * 30.0 + 2.0 * uTime;
+    float waveContribution = sin(wavePhase1 + wavePhase2) * 0.02;
+
+    float distanceContribution = distanceToPlane();
+
+    if (distanceContribution + waveContribution - uTransitionBorderSize > 0) // OLD MATERIAL
     {
         float pointLightAmbient = uPointLight.intensity;
         float pointLightDiffuse = max(0.0f, dot(normalize(iNormal), lightDir));
         float pointLightSpecular = pow(max(0.0f, dot(reflect(-lightDir, normalize(iNormal)), viewerDir)), uOldMaterial.shininess) * uOldMaterial.specularIntensity * float(texture(uOldMaterial.specular, iUV));
         vec3 pointLight = uPointLight.color * (pointLightAmbient + pointLightDiffuse + pointLightSpecular);
 
-        FragColor = texture(uOldMaterial.albedo, iUV) * vec4(globalAmbientLight + pointLight, 1.0f);
+        FragColor = texture(uOldMaterial.albedo, iUV) * vec4(globalAmbientLight + pointLight, 1.0f) + vec4(uMaterialOverlayColor * uMaterialOverlayColorIntesity, 1.0);
+    }
+    else if (distanceContribution + waveContribution > 0) // Boder 
+    {
+        FragColor = vec4(uTransitionBorderColor, 1.0f);
     }
     else // NEW MATERIAL
     {
@@ -75,9 +99,8 @@ void main()
         float pointLightSpecular = pow(max(0.0f, dot(reflect(-lightDir, normalize(iNormal)), viewerDir)), uNewMaterial.shininess) * uNewMaterial.specularIntensity * float(texture(uNewMaterial.specular, iUV));
         vec3 pointLight = uPointLight.color * (pointLightAmbient + pointLightDiffuse + pointLightSpecular);
 
-        FragColor = texture(uNewMaterial.albedo, iUV) * vec4(globalAmbientLight + pointLight, 1.0f);
+        FragColor = texture(uNewMaterial.albedo, iUV) * vec4(globalAmbientLight + pointLight, 1.0f) + vec4(uMaterialOverlayColor * uMaterialOverlayColorIntesity, 1.0);
     }
-
 }
 
 

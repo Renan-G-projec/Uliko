@@ -14,7 +14,7 @@ uniform mat4 uCamera;
 
 void main()
 {
-    gl_Position = uModel * uCamera * vec4(aPos, 1.0f);
+    gl_Position = uCamera * uModel * vec4(aPos, 1.0f);
     iUV = aUV;
     iPos = vec3(uModel * vec4(aPos, 1.0f));
     iNormal = /* uNormal * */ aNormal;
