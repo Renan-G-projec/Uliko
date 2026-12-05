@@ -12,6 +12,11 @@ void RenderMaterial::use(const Scene& scene)
     pShader->setInt("uMaterial.specular", 1);
     pShader->setFloat("uMaterial.specularIntensity", mSpecularIntensity);
     pShader->setFloat("uMaterial.shininess", mShininess);
+    
     pShader->setVec3("uAmbientColor", scene.ambientColor);
     pShader->setFloat("uAmbientIntensity", scene.ambientIntensity);
+
+    pShader->setVec3("uPointLight.position", scene.pointLights[0].position);
+    pShader->setVec3("uPointLight.color", scene.pointLights[0].color);
+    pShader->setFloat("uPointLight.intensity", scene.pointLights[0].intensity);
 }

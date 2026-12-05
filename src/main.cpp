@@ -18,7 +18,7 @@
 #include "shader.hpp"
 #include "mesh.hpp"
 #include "scene.hpp"
-#include "point_light.hpp"
+#include "light.hpp"
 #include "debug_camera.hpp"
 
 #define SKY_COLOR 0.25f, 0.45f, 0.75f, 1.0f
@@ -92,6 +92,8 @@ int main()
 
     PointLight pointLight;
     pointLight.position = {4.0f, 4.0f, 4.0f};
+
+    scene.pointLights.push_back(pointLight);
 
     Shader transitionShader{"assets/main.vert", "assets/transition.frag"};
     Shader materialShader{"assets/main.vert", "assets/main.frag"};
