@@ -1,0 +1,34 @@
+// Ad Maiorem Dei Gloriam!
+#include "game_object.hpp"
+#include <glm/gtc/matrix_transform.hpp>
+
+glm::mat4 GameObject::getModelMatrix() const
+{
+    glm::mat4 model{1.0f};
+
+    model = glm::translate(model, mPosition);
+    model = glm::rotate(model, glm::radians(mRotation.x), glm::vec3{1.0f, 0.0f, 0.0f});
+    model = glm::rotate(model, glm::radians(mRotation.y), glm::vec3{0.0f, 1.0f, 0.0f});
+    model = glm::rotate(model, glm::radians(mRotation.z), glm::vec3{0.0f, 0.0f, 1.0f});
+    model = glm::scale(model, mScale);
+
+    return model;
+}
+
+void GameObject::draw(const Scene& scene, const PerspectiveCamera& camera)
+{
+    if (!pModel || !pMaterial) return; pMaterial->use(scene);
+
+    pMaterial->getShader()->setMat4("uModel", getModelMatrix());
+    pMaterial->getShader()->setMat4("uCamera", camera.getMatrix());
+    pMaterial->getShader()->setVec3("uViewerPos", camera.position);
+
+
+    for (int meshIndex = 0; meshIndex < pModel->parts.size(); meshIndex++)
+    {
+        const ModelPart& part = pModel->parts[meshIndex];
+        if (part.meshIndex == -1) continue;
+
+        pModel->meshes[part.meshIndex].draw();
+    }
+};

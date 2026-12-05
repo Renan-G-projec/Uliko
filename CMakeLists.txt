@@ -25,6 +25,12 @@ fetchcontent_declare(
     GIT_TAG master
 )
 
+#fetchcontent_declare(
+#    bullet3
+#    GIT_REPOSITORY https://github.com/bulletphysics/bullet3.git
+#    GIT_TAG master
+#)
+
 fetchcontent_makeavailable(glfw glm)
 
 # Actual compiling
@@ -46,6 +52,7 @@ target_sources(Uliko PRIVATE
     src/mesh.cpp
     src/camera.cpp
     src/model_loader.cpp
+    src/game_object.cpp
 
     external/stb/stb_image.cpp
     external/glad/src/gl.c

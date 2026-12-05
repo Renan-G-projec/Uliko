@@ -44,6 +44,8 @@ public:
         return mCamera.position;
     }
 
+    PerspectiveCamera& getStruct() { return mCamera; }
+
 private:
     PerspectiveCamera mCamera;
     float mSpeed, mSensitivity;

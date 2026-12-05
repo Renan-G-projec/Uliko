@@ -12,6 +12,7 @@
 
 #include "model_loader.hpp"
 #include "texture.hpp"
+#include "game_object.hpp"
 #include "material.hpp"
 #include "transition_material.hpp"
 #include "shader.hpp"
@@ -98,8 +99,6 @@ int main()
     ModelLoader loader;
     Model model = loader.loadModel("assets/box.fbx");
 
-    Mesh* mesh = model.meshes.data();
-
     glfwSwapInterval(1);
     float previousTime = glfwGetTime();
 
@@ -132,6 +131,7 @@ int main()
     RenderMaterial woodMaterial{&wood, &woodSpecular, &materialShader, 1, 32};
 
     TransitionRenderMaterial material{metalMaterial, &transitionShader, glm::vec3{0.0f, 1.0f, 0.0f}};
+    GameObject box{&model, &woodMaterial};
 
     glEnable(GL_DEPTH_TEST);
     while (!glfwWindowShouldClose(window))
@@ -148,33 +148,9 @@ int main()
         camera.update(dt);
 
         if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS) material.transitionTo(&woodMaterial, 20.0f);
-
-        material.use(scene);
-        material.update(currentTime);
         
-        if (material.isTransitioning())
-        {
-            transitionShader.setMat4("uModel", glm::mat4(1.0f));;
-            transitionShader.setMat4("uCamera", camera.getMatrix());
-            transitionShader.setVec3("uViewerPos", camera.getPosition());
+        box.draw(scene, camera.getStruct());
 
-            transitionShader.setVec3("uPointLight.position", pointLight.position);
-            transitionShader.setVec3("uPointLight.color", pointLight.color);
-            transitionShader.setFloat("uPointLight.intensity", pointLight.intensity);
-        }
-        else
-        {
-            materialShader.setMat4("uModel", glm::mat4(1.0f));;
-            materialShader.setMat4("uCamera", camera.getMatrix());
-            materialShader.setVec3("uViewerPos", camera.getPosition());
-
-            materialShader.setVec3("uPointLight.position", pointLight.position);
-            materialShader.setVec3("uPointLight.color", pointLight.color);
-            materialShader.setFloat("uPointLight.intensity", pointLight.intensity);
-        }
-
-        
-        mesh->draw();
 
         lightCubeShader.use();
         lightCubeShader.setMat4("uCamera", camera.getMatrix());
