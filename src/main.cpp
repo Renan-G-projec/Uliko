@@ -15,15 +15,13 @@
 
 #include "BulletCollision/BroadphaseCollision/btDbvtBroadphase.h"
 #include "BulletCollision/BroadphaseCollision/btDispatcher.h"
-#include "BulletCollision/CollisionDispatch/btCollisionConfiguration.h"
-#include "BulletCollision/CollisionDispatch/btCollisionDispatcher.h"
 #include "BulletCollision/CollisionDispatch/btDefaultCollisionConfiguration.h"
 #include "BulletCollision/CollisionShapes/btBoxShape.h"
 #include "BulletCollision/CollisionShapes/btStaticPlaneShape.h"
 #include "BulletDynamics/ConstraintSolver/btSequentialImpulseConstraintSolver.h"
 #include "BulletDynamics/Dynamics/btDiscreteDynamicsWorld.h"
 #include "BulletDynamics/Dynamics/btRigidBody.h"
-#include "camera.hpp"
+#include "raycast.hpp"
 #include "model_loader.hpp"
 #include "texture.hpp"
 #include "uliko_object.hpp"
@@ -125,6 +123,7 @@ int main()
     EBO lightEbo{lightCubeIndices};
     lightEbo.bind();
     lightVao.defineAttribute(0, 3, GL_FLOAT, sizeof(GLfloat) * 3, reinterpret_cast<void*>(0));
+    int collisionCount = 0;
 
     Mesh lightCubeMesh{std::move(lightVao), std::move(lightVbo), std::move(lightEbo), lightCubeIndices.size()};
 
@@ -186,6 +185,13 @@ int main()
 
         if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS) material.transitionTo(&woodMaterial,500.0f);
         physicsWorld.stepSimulation(dt);
+
+        Raycast ray{camera.getPosition(), camera.getStruct().getOrientation(), 10.0f, physicsWorld};
+        if (ray.collided())
+        {
+            std::cout << "Collided " << collisionCount << "!\n";
+            collisionCount++;
+        }
         
         for (auto& box : boxes)
         {
