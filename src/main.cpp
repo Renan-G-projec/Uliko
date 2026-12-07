@@ -154,7 +154,7 @@ int main()
     btSequentialImpulseConstraintSolver solver{};
 
     btDiscreteDynamicsWorld physicsWorld{&dispatcher, &broadphase, &solver, &collisionConfiguration};
-    physicsWorld.setGravity({0.0f, -0.01f, 0.0f});
+    physicsWorld.setGravity({0.0f, -9.80665f, 0.0f});
 
     btStaticPlaneShape floorShape{{0.0f, 1.0f, 0.0f}, -2.0f};
     btRigidBody floor{0, nullptr, &floorShape};
@@ -166,7 +166,7 @@ int main()
     boxes.reserve(100);
     for (int boxIdx = 0; boxIdx < 100; ++boxIdx)
     {
-        boxes.push_back(UlikoObject{{boxIdx / 10.0 * 1.0f, 0.0f, boxIdx % 10 * 1.0f}, {1.0f, 1.0f, 1.0f}, {0.0f, 0.0f, 0.0f}, 1.0f, &boxShape, &model, &material});
+        boxes.push_back(UlikoObject{{boxIdx / 10.0 * 2.0f, 10.0f, boxIdx % 10 * 2.0f}, {1.0f, 1.0f, 1.0f}, {0.0f, 0.0f, 0.0f}, 1.0f, &boxShape, &model, &material});
         physicsWorld.addRigidBody(boxes[boxIdx].getBody());
     }
 

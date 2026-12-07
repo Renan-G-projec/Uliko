@@ -9,7 +9,7 @@ void UlikoObject::update(float dt)
 
     if (!material->isTransitioning())
     {
-        btVector3 pos = mBody.getCenterOfMassPosition();
+        btVector3 pos = mBody.getWorldTransform().getOrigin();
         mPosition = glm::vec3{pos.x(), pos.y(), pos.z()};
     }
 }
