@@ -4,10 +4,9 @@
 
 void UlikoObject::update(float dt)
 {
-    TransitionRenderMaterial* material = static_cast<TransitionRenderMaterial*>(pMaterial);
-    material->update(dt);
+    mMaterial.update(dt);
 
-    if (!material->isTransitioning())
+    if (!mMaterial.isTransitioning())
     {
         btVector3 pos = mBody.getWorldTransform().getOrigin();
         mPosition = glm::vec3{pos.x(), pos.y(), pos.z()};
@@ -17,4 +16,11 @@ void UlikoObject::update(float dt)
 void UlikoObject::draw(const Scene& scene, const PerspectiveCamera& camera)
 {
     GameObject::draw(scene, camera);
+    mShallDrawBorder = false;
 }
+
+void UlikoObject::onLookRaycast()
+{
+    mShallDrawBorder = true;
+}
+

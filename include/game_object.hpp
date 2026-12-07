@@ -6,7 +6,6 @@
 #include "BulletCollision/CollisionShapes/btCollisionShape.h"
 #include "BulletDynamics/Dynamics/btRigidBody.h"
 #include "LinearMath/btDefaultMotionState.h"
-#include "LinearMath/btMotionState.h"
 #include "LinearMath/btTransform.h"
 #include "material.hpp"
 #include "model_loader.hpp"
@@ -36,6 +35,7 @@ public:
     }
     virtual void update(float dt);
     virtual void draw(const Scene& scene, const PerspectiveCamera& camera);
+    virtual void onLookRaycast() {};
 
     void setMaterial(RenderMaterial* material) { pMaterial = material; }
     glm::mat4 getModelMatrix() const;
