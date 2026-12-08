@@ -1,6 +1,7 @@
 // Ad Maiorem Dei Gloriam!
 #include "uliko_object.hpp"
 #include "LinearMath/btVector3.h"
+#include <glm/gtc/matrix_transform.hpp>
 
 void UlikoObject::update(float dt)
 {
@@ -16,6 +17,35 @@ void UlikoObject::update(float dt)
 void UlikoObject::draw(const Scene& scene, const PerspectiveCamera& camera)
 {
     GameObject::draw(scene, camera);
+    
+}
+
+void UlikoObject::postDraw(const Scene &scene, const PerspectiveCamera &camera)
+{
+    if (pBorderShader && mShallDrawBorder)
+    {
+        glDepthMask(GL_FALSE);
+        glCullFace(GL_FRONT);
+
+        pBorderShader->use();
+        pBorderShader->setMat4("uModel", getModelMatrix());
+        pBorderShader->setMat4("uCamera", camera.getMatrix());
+        pBorderShader->setVec3("uBorderColor", {1.0f, 1.0f, 1.0f});
+
+        for (int meshIndex = 0; meshIndex < pModel->parts.size(); meshIndex++)
+        {
+            const ModelPart& part = pModel->parts[meshIndex];
+            if (part.meshIndex == -1) continue;
+
+            pModel->meshes[part.meshIndex].draw();
+        }
+
+        glDepthMask(GL_TRUE);
+        glCullFace(GL_BACK);
+
+        glEnable(GL_DEPTH_TEST);
+    }
+
     mShallDrawBorder = false;
 }
 

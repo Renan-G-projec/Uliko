@@ -35,6 +35,7 @@ public:
     }
     virtual void update(float dt);
     virtual void draw(const Scene& scene, const PerspectiveCamera& camera);
+    virtual void postDraw(const Scene& scene, const PerspectiveCamera& camera) {};
     virtual void onLookRaycast() {};
 
     void setMaterial(RenderMaterial* material) { pMaterial = material; }

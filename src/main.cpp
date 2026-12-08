@@ -161,6 +161,7 @@ int main()
     physicsWorld.addRigidBody(&floor);
 
     btBoxShape boxShape{{0.8f, 0.8f, 0.8f}};
+    Shader borderShader {"assets/border.vert", "assets/border.frag"};
 
     ObjectRegistry registry;
 
@@ -168,12 +169,13 @@ int main()
     boxes.reserve(100);
     for (int boxIdx = 0; boxIdx < 100; ++boxIdx)
     {
-        boxes.push_back(UlikoObject{{boxIdx / 10.0 * 2.0f, 10.0f, boxIdx % 10 * 2.0f}, {1.0f, 1.0f, 1.0f}, {0.0f, 0.0f, 0.0f}, 1.0f, &boxShape, &model, material});
+        boxes.push_back(UlikoObject{{boxIdx / 10.0 * 2.0f, 10.0f, boxIdx % 10 * 2.0f}, {1.0f, 1.0f, 1.0f}, {0.0f, 0.0f, 0.0f}, &borderShader, 1.0f, &boxShape, &model, material});
         physicsWorld.addRigidBody(boxes[boxIdx].getBody());
         registry.registerObject(&(boxes[boxIdx]));
     }
 
     glEnable(GL_DEPTH_TEST);
+    glEnable(GL_CULL_FACE);
     while (!glfwWindowShouldClose(window))
     {
         glfwPollEvents();
@@ -195,11 +197,9 @@ int main()
         {
             std::cout << "Collided " << collisionCount << "!\n";
             collisionCount++;
-            if (collisionCount % 1000 == 0)
+            if (collisionCount % 100 == 0)
             {
-                UlikoObject* obj = dynamic_cast<UlikoObject*>(ray.getObject());
-                if (obj)
-                {
+                if (ray.getUlikoObject()) {
                     std::cout << "should change\n";
                 }
             }
@@ -209,6 +209,11 @@ int main()
         {
             box.update(dt);
             box.draw(scene, camera.getStruct());
+        }
+
+        for (auto& box : boxes)
+        {
+            box.postDraw(scene, camera.getStruct());
         }
 
         lightCubeShader.use();
