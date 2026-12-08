@@ -40,6 +40,7 @@ public:
     void setMaterial(RenderMaterial* material) { pMaterial = material; }
     glm::mat4 getModelMatrix() const;
     btRigidBody* getBody() { return &mBody; };
+    const btRigidBody* getBody() const { return &mBody; }
 
 protected:
     glm::vec3 mPosition{0.0f, 0.0f, 0.0f};

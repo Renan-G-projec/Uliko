@@ -32,6 +32,7 @@
 #include "scene.hpp"
 #include "light.hpp"
 #include "debug_camera.hpp"
+#include "object_registry.hpp"
 
 #define SKY_COLOR 0.25f, 0.45f, 0.75f, 1.0f
 
@@ -161,12 +162,15 @@ int main()
 
     btBoxShape boxShape{{0.8f, 0.8f, 0.8f}};
 
+    ObjectRegistry registry;
+
     std::vector<UlikoObject> boxes;
     boxes.reserve(100);
     for (int boxIdx = 0; boxIdx < 100; ++boxIdx)
     {
         boxes.push_back(UlikoObject{{boxIdx / 10.0 * 2.0f, 10.0f, boxIdx % 10 * 2.0f}, {1.0f, 1.0f, 1.0f}, {0.0f, 0.0f, 0.0f}, 1.0f, &boxShape, &model, material});
         physicsWorld.addRigidBody(boxes[boxIdx].getBody());
+        registry.registerObject(&(boxes[boxIdx]));
     }
 
     glEnable(GL_DEPTH_TEST);
@@ -186,11 +190,19 @@ int main()
         if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS) material.transitionTo(&woodMaterial,500.0f);
         physicsWorld.stepSimulation(dt);
 
-        Raycast ray{camera.getPosition(), camera.getStruct().getOrientation(), 10.0f, physicsWorld};
+        Raycast ray{camera.getPosition(), camera.getStruct().getOrientation(), 10.0f, registry, physicsWorld};
         if (ray.collided())
         {
             std::cout << "Collided " << collisionCount << "!\n";
             collisionCount++;
+            if (collisionCount % 1000 == 0)
+            {
+                UlikoObject* obj = dynamic_cast<UlikoObject*>(ray.getObject());
+                if (obj)
+                {
+                    std::cout << "should change\n";
+                }
+            }
         }
         
         for (auto& box : boxes)

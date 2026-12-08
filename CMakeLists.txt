@@ -54,6 +54,7 @@ target_sources(Uliko PRIVATE
     src/model_loader.cpp
     src/game_object.cpp
     src/uliko_object.cpp
+    src/object_registry.cpp
 
     external/stb/stb_image.cpp
     external/glad/src/gl.c

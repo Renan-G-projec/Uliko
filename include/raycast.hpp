@@ -4,11 +4,14 @@
 #include <glm/vec3.hpp>
 #include <btBulletCollisionCommon.h>
 #include <btBulletDynamicsCommon.h>
+#include "game_object.hpp"
+#include "object_registry.hpp"
 
 class Raycast
 {
 public:
-    Raycast(const glm::vec3& position, const glm::vec3& direction, float maxDistance, const btDiscreteDynamicsWorld& world) 
+    Raycast(const glm::vec3& position, const glm::vec3& direction, float maxDistance, const ObjectRegistry& registry, const btDiscreteDynamicsWorld& world) 
+        : mRegistry{registry}
     {
         glm::vec3 target = position + (direction * maxDistance);
     
@@ -26,9 +29,12 @@ public:
     
     bool collided() const { return mCollided; };
     btCollisionObject* getCollider() const { return mCollider; }
+    GameObject* getObject() const { return mRegistry.getObject(getCollider()); }
     glm::vec3 getNormal() const { return mNormal; }
 
 private:
+    const ObjectRegistry& mRegistry;
+
     bool mCollided{false};
     btCollisionObject* mCollider{nullptr};
     glm::vec3 mPosition{0.0f, 0.0f, 0.0f};
