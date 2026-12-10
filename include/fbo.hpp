@@ -6,17 +6,20 @@
 
 class FBO
 {
-    FBO(GLsizei width, GLsizei height);
+public:
+    FBO(GLsizei width, GLsizei height, GLint minFilter = GL_LINEAR, GLint magFilter = GL_LINEAR);
     FBO(const FBO& other) = delete;
-    FBO(FBO&& other);
+    FBO(FBO&& other); // To implement;
     ~FBO();
 
     void bind();
     static void unbind(); // Binds to default screen
+    
+    void clear();
 
-    Texture* getTexture();
+    Texture* getColorTexture() { return &mColorAttachment; }
 
 private:
     GLuint mId;
-    Texture mTexture;
+    Texture mColorAttachment, mDepthAttachment;
 };

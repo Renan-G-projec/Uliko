@@ -14,6 +14,7 @@ public:
     UlikoObject(glm::vec3 position, glm::vec3 scale, glm::vec3 rotation, Shader* borderShader, float mass, btCollisionShape* shape, Model* model, const TransitionRenderMaterial& material)
         : GameObject(position, scale, rotation, mass, shape, model, &mMaterial), mMaterial{material}, pBorderShader{borderShader} {}
 
+
     virtual void update(float dt) override;
     virtual void draw(const Scene& scene, const PerspectiveCamera& camera) override;
     virtual void postDraw(const Scene& scene, const PerspectiveCamera& camera) override;
@@ -24,4 +25,5 @@ private:
     bool mShallDrawBorder {false};
 
     Shader* pBorderShader {nullptr};
+
 };

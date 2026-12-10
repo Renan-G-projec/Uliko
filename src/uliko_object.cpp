@@ -1,6 +1,8 @@
 // Ad Maiorem Dei Gloriam!
 #include "uliko_object.hpp"
 #include "LinearMath/btVector3.h"
+#include "material.hpp"
+#include "texture.hpp"
 #include <glm/gtc/matrix_transform.hpp>
 
 void UlikoObject::update(float dt)
@@ -17,7 +19,6 @@ void UlikoObject::update(float dt)
 void UlikoObject::draw(const Scene& scene, const PerspectiveCamera& camera)
 {
     GameObject::draw(scene, camera);
-    
 }
 
 void UlikoObject::postDraw(const Scene &scene, const PerspectiveCamera &camera)

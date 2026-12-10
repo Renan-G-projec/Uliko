@@ -21,6 +21,8 @@
 #include "BulletDynamics/ConstraintSolver/btSequentialImpulseConstraintSolver.h"
 #include "BulletDynamics/Dynamics/btDiscreteDynamicsWorld.h"
 #include "BulletDynamics/Dynamics/btRigidBody.h"
+#include "camera.hpp"
+#include "fbo.hpp"
 #include "raycast.hpp"
 #include "model_loader.hpp"
 #include "texture.hpp"
@@ -76,6 +78,20 @@ std::vector<GLuint> lightCubeIndices =
     6, 7, 4,
 };
 
+std::vector<GLfloat> textureVertices =
+{
+    -1.0f, -1.0f,  0.0f,  0.0f, 0.0f,
+     1.0f, -1.0f,  0.0f,  1.0f, 0.0f,
+    -1.0f,  1.0f,  0.0f,  0.0f, 1.0f,
+     1.0f,  1.0f,  0.0f,  1.0f, 1.0f
+};
+
+std::vector<GLuint> textureIndices = 
+{
+    0, 1, 2,
+    2, 1, 3
+};
+
 int main()
 {
 
@@ -101,7 +117,7 @@ int main()
     DebugCamera camera{window};
 
     Scene scene;
-    scene.ambientIntensity = 0.0f;
+    scene.ambientIntensity = 0.1f;
 
     PointLight pointLight;
     pointLight.position = {4.0f, 4.0f, 4.0f};
@@ -162,6 +178,18 @@ int main()
 
     btBoxShape boxShape{{0.8f, 0.8f, 0.8f}};
     Shader borderShader {"assets/border.vert", "assets/border.frag"};
+    
+    Shader textureShader {"assets/texture_rec.vert", "assets/texture_rec.frag"};
+    VAO textureVao;
+    textureVao.bind();
+    VBO textureVbo{textureVertices};
+    textureVao.bind();
+    EBO textureEbo{textureIndices};
+    textureEbo.bind();
+    textureVao.defineAttribute(0, 3, GL_FLOAT, sizeof(GLfloat) * 5, reinterpret_cast<void*>(0));
+    textureVao.defineAttribute(1, 2, GL_FLOAT, sizeof(GLfloat) * 5, reinterpret_cast<void*>(3 * sizeof(GLfloat)));
+
+    Mesh textureQuad{std::move(textureVao), std::move(textureVbo), std::move(textureEbo), textureIndices.size()};
 
     ObjectRegistry registry;
 
@@ -176,6 +204,20 @@ int main()
 
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_CULL_FACE);
+    PerspectiveCamera other;
+    other.pitch = -89.0f;
+    other.position.y = 14;
+
+    FBO fbo{1280, 720};
+
+    fbo.bind();
+    fbo.clear();
+    for (auto& box : boxes)
+    {
+        box.draw(scene, other);
+    }
+    fbo.unbind();
+
     while (!glfwWindowShouldClose(window))
     {
         glfwPollEvents();
@@ -222,6 +264,12 @@ int main()
         lightCubeShader.setVec3("uLightColor", glm::vec3(1.0f, 1.0f, 1.0f));
 
         lightCubeMesh.draw();
+
+        textureShader.use();
+        textureShader.setInt("uTexture", 0);
+        fbo.getColorTexture()->use(0);
+
+        textureQuad.draw();
 
         glfwSwapBuffers(window);
     }

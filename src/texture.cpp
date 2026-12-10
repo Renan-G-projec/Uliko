@@ -3,6 +3,7 @@
 #include <iostream>
 #include <utility>
 #include "texture.hpp"
+#include "material.hpp"
 
 Texture::Texture(GLenum type, GLint minFilter, GLint magFilter, GLint wrapX, GLint wrapY)
     : mType{type}
@@ -55,6 +56,12 @@ void Texture::loadFromFile(const char *filename, GLuint slot)
     glGenerateMipmap(mType);
     
     stbi_image_free(bytes);
+}
+
+void Texture::reserveMemory(GLint mipmapLevel, GLint internalFormat, GLsizei width, GLsizei height, GLenum format, GLenum type)
+{
+    bind();
+    glTexImage2D(mType, mipmapLevel, internalFormat, width, height, 0, format, type, NULL);
 }
 
 void Texture::bind()

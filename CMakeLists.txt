@@ -25,11 +25,15 @@ fetchcontent_declare(
     GIT_TAG master
 )
 
+
 fetchcontent_declare(
     bullet3
     GIT_REPOSITORY https://github.com/bulletphysics/bullet3.git
     GIT_TAG master
 )
+
+set(bullet3_BUILD_CPU_DEMOS OFF)
+set(bullet3_BUILD_EXTRAS OFF)
 
 fetchcontent_makeavailable(glfw glm bullet3)
 
@@ -55,6 +59,7 @@ target_sources(Uliko PRIVATE
     src/game_object.cpp
     src/uliko_object.cpp
     src/object_registry.cpp
+    src/fbo.cpp
 
     external/stb/stb_image.cpp
     external/glad/src/gl.c
