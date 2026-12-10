@@ -2,7 +2,6 @@
 #include "uliko_object.hpp"
 #include "LinearMath/btVector3.h"
 #include "material.hpp"
-#include "texture.hpp"
 #include <glm/gtc/matrix_transform.hpp>
 
 void UlikoObject::update(float dt)
@@ -16,9 +15,9 @@ void UlikoObject::update(float dt)
     }
 }
 
-void UlikoObject::draw(const Scene& scene, const PerspectiveCamera& camera)
+void UlikoObject::draw(const Scene& scene, const PerspectiveCamera& camera, Shader* optionalShader)
 {
-    GameObject::draw(scene, camera);
+    GameObject::draw(scene, camera, optionalShader);
 }
 
 void UlikoObject::postDraw(const Scene &scene, const PerspectiveCamera &camera)

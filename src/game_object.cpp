@@ -15,14 +15,23 @@ glm::mat4 GameObject::getModelMatrix() const
     return model;
 }
 
-void GameObject::draw(const Scene& scene, const PerspectiveCamera& camera)
+void GameObject::draw(const Scene& scene, const PerspectiveCamera& camera, Shader* optionalShader)
 {
     if (!pModel || !pMaterial) return; 
-    pMaterial->use(scene);
+    if (optionalShader)
+    {
+        optionalShader->setMat4("uModel", getModelMatrix());
+        optionalShader->setMat4("uCamera", camera.getMatrix());
+        optionalShader->setVec3("uViewerPos", camera.position);
+    }
+    else
+    {
+        pMaterial->use(scene);
 
-    pMaterial->getShader()->setMat4("uModel", getModelMatrix());
-    pMaterial->getShader()->setMat4("uCamera", camera.getMatrix());
-    pMaterial->getShader()->setVec3("uViewerPos", camera.position);
+        pMaterial->getShader()->setMat4("uModel", getModelMatrix());
+        pMaterial->getShader()->setMat4("uCamera", camera.getMatrix());
+        pMaterial->getShader()->setVec3("uViewerPos", camera.position);
+    }
 
 
     for (int meshIndex = 0; meshIndex < pModel->parts.size(); meshIndex++)

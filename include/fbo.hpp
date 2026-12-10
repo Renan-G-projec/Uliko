@@ -7,7 +7,7 @@
 class FBO
 {
 public:
-    FBO(GLsizei width, GLsizei height, GLint minFilter = GL_LINEAR, GLint magFilter = GL_LINEAR);
+    FBO(GLsizei width, GLsizei height, bool hasDepthBuffer = true, GLint minFilter = GL_LINEAR, GLint magFilter = GL_LINEAR);
     FBO(const FBO& other) = delete;
     FBO(FBO&& other); // To implement;
     ~FBO();
@@ -21,5 +21,6 @@ public:
 
 private:
     GLuint mId;
-    Texture mColorAttachment, mDepthAttachment;
+    Texture mColorAttachment;
+    Texture mDepthAttachment;
 };

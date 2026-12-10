@@ -16,7 +16,7 @@ public:
 
 
     virtual void update(float dt) override;
-    virtual void draw(const Scene& scene, const PerspectiveCamera& camera) override;
+    virtual void draw(const Scene& scene, const PerspectiveCamera& camera, Shader* optionalShader = nullptr) override;
     virtual void postDraw(const Scene& scene, const PerspectiveCamera& camera) override;
     virtual void onLookRaycast() override;
 

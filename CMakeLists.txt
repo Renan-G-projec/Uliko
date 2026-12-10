@@ -60,6 +60,7 @@ target_sources(Uliko PRIVATE
     src/uliko_object.cpp
     src/object_registry.cpp
     src/fbo.cpp
+    src/blur_drawer.cpp
 
     external/stb/stb_image.cpp
     external/glad/src/gl.c

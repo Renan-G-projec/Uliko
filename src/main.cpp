@@ -23,6 +23,7 @@
 #include "BulletDynamics/Dynamics/btRigidBody.h"
 #include "camera.hpp"
 #include "fbo.hpp"
+#include "game_object.hpp"
 #include "raycast.hpp"
 #include "model_loader.hpp"
 #include "texture.hpp"
@@ -35,6 +36,7 @@
 #include "light.hpp"
 #include "debug_camera.hpp"
 #include "object_registry.hpp"
+#include "blur_drawer.hpp"
 
 #define SKY_COLOR 0.25f, 0.45f, 0.75f, 1.0f
 
@@ -78,19 +80,20 @@ std::vector<GLuint> lightCubeIndices =
     6, 7, 4,
 };
 
-std::vector<GLfloat> textureVertices =
+std::vector<GLfloat> screenVertices =
 {
-    -1.0f, -1.0f,  0.0f,  0.0f, 0.0f,
-     1.0f, -1.0f,  0.0f,  1.0f, 0.0f,
-    -1.0f,  1.0f,  0.0f,  0.0f, 1.0f,
-     1.0f,  1.0f,  0.0f,  1.0f, 1.0f
+    -1.0f, -1.0f,
+    1.0f, -1.0f,
+    -1.0f, 1.0f,
+    1.0f, 1.0f
 };
 
-std::vector<GLuint> textureIndices = 
+std::vector<GLuint> screenIndices =
 {
     0, 1, 2,
     2, 1, 3
 };
+
 
 int main()
 {
@@ -178,18 +181,6 @@ int main()
 
     btBoxShape boxShape{{0.8f, 0.8f, 0.8f}};
     Shader borderShader {"assets/border.vert", "assets/border.frag"};
-    
-    Shader textureShader {"assets/texture_rec.vert", "assets/texture_rec.frag"};
-    VAO textureVao;
-    textureVao.bind();
-    VBO textureVbo{textureVertices};
-    textureVao.bind();
-    EBO textureEbo{textureIndices};
-    textureEbo.bind();
-    textureVao.defineAttribute(0, 3, GL_FLOAT, sizeof(GLfloat) * 5, reinterpret_cast<void*>(0));
-    textureVao.defineAttribute(1, 2, GL_FLOAT, sizeof(GLfloat) * 5, reinterpret_cast<void*>(3 * sizeof(GLfloat)));
-
-    Mesh textureQuad{std::move(textureVao), std::move(textureVbo), std::move(textureEbo), textureIndices.size()};
 
     ObjectRegistry registry;
 
@@ -204,19 +195,24 @@ int main()
 
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_CULL_FACE);
-    PerspectiveCamera other;
-    other.pitch = -89.0f;
-    other.position.y = 14;
 
-    FBO fbo{1280, 720};
+    VAO screenVao;
+    VBO screenVbo;
+    EBO screenEbo;
 
-    fbo.bind();
-    fbo.clear();
-    for (auto& box : boxes)
-    {
-        box.draw(scene, other);
-    }
-    fbo.unbind();
+    screenVao.bind();
+    screenVbo.bind();
+    screenEbo.bind();
+
+    screenVbo.setData(screenVertices);
+    screenEbo.setData(screenIndices);
+    screenVao.defineAttribute(0, 2, GL_FLOAT, sizeof(GLfloat) * 2, NULL);
+
+    Shader maskShader{"assets/blur_mask.vert", "assets/blur_mask.frag"};
+    Shader blurShader{"assets/screen.vert", "assets/blur.frag"};
+    Shader screenShader{"assets/screen.vert", "assets/screen.frag"};
+    Mesh screenRec {std::move(screenVao), std::move(screenVbo), std::move(screenEbo), screenIndices.size()};
+    BlurDrawer blurDrawer{{1280.0f, 720.0f}, screenRec, &maskShader, &blurShader, &screenShader};
 
     while (!glfwWindowShouldClose(window))
     {
@@ -234,18 +230,7 @@ int main()
         if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS) material.transitionTo(&woodMaterial,500.0f);
         physicsWorld.stepSimulation(dt);
 
-        Raycast ray{camera.getPosition(), camera.getStruct().getOrientation(), 10.0f, registry, physicsWorld};
-        if (ray.collided())
-        {
-            std::cout << "Collided " << collisionCount << "!\n";
-            collisionCount++;
-            if (collisionCount % 100 == 0)
-            {
-                if (ray.getUlikoObject()) {
-                    std::cout << "should change\n";
-                }
-            }
-        }
+        
         
         for (auto& box : boxes)
         {
@@ -265,11 +250,15 @@ int main()
 
         lightCubeMesh.draw();
 
-        textureShader.use();
-        textureShader.setInt("uTexture", 0);
-        fbo.getColorTexture()->use(0);
+        Raycast ray{camera.getPosition(), camera.getStruct().getOrientation(), 10.0f, registry, physicsWorld};
+        if (ray.collided())
+        {
 
-        textureQuad.draw();
+            UlikoObject* uliko = ray.getUlikoObject();
+            if (uliko) {
+                //blurDrawer.drawObjectAndBlur(scene, camera.getStruct(), *uliko);
+            }
+        }
 
         glfwSwapBuffers(window);
     }

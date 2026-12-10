@@ -34,7 +34,7 @@ public:
         mBody.setMotionState(motionState);
     }
     virtual void update(float dt);
-    virtual void draw(const Scene& scene, const PerspectiveCamera& camera);
+    virtual void draw(const Scene& scene, const PerspectiveCamera& camera, Shader* optionalShader = nullptr);
     virtual void postDraw(const Scene& scene, const PerspectiveCamera& camera) {};
     virtual void onLookRaycast() {};
 

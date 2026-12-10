@@ -4,12 +4,12 @@
 #include <iostream>
 
 
-FBO::FBO(GLsizei width, GLsizei height, GLint minFilter, GLint magFilter)
+FBO::FBO(GLsizei width, GLsizei height, bool hasDepthAttachment, GLint minFilter, GLint magFilter)
 {
     glGenFramebuffers(1, &mId);
     bind();
 
-    mColorAttachment.reserveMemory(0, GL_RGB8, width, height);
+    mColorAttachment.reserveMemory(0, GL_RGBA8, width, height, GL_RGBA);
     mColorAttachment.setFilters(minFilter, magFilter);
 
     mColorAttachment.bind();
@@ -17,12 +17,15 @@ FBO::FBO(GLsizei width, GLsizei height, GLint minFilter, GLint magFilter)
     glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, mColorAttachment.getId(), 0);
     
 
-    mDepthAttachment.reserveMemory(0, GL_DEPTH_COMPONENT32, width, height, GL_DEPTH_COMPONENT, GL_FLOAT);
-    mDepthAttachment.setFilters(minFilter, magFilter);
+    if (hasDepthAttachment)
+    { 
+        mDepthAttachment.reserveMemory(0, GL_DEPTH_COMPONENT32, width, height, GL_DEPTH_COMPONENT, GL_FLOAT);
+        mDepthAttachment.setFilters(minFilter, magFilter);
 
-    mDepthAttachment.bind();
-    glGenerateMipmap(GL_TEXTURE_2D);
-    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, mDepthAttachment.getId(), 0);
+        mDepthAttachment.bind();
+        glGenerateMipmap(GL_TEXTURE_2D);
+        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, mDepthAttachment.getId(), 0);
+    }
 
     GLenum status = glCheckFramebufferStatus(GL_FRAMEBUFFER);
     if (status != GL_FRAMEBUFFER_COMPLETE)
