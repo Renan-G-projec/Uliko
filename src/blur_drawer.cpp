@@ -47,5 +47,5 @@ void BlurDrawer::drawObjectAndBlur(const Scene &scene, const PerspectiveCamera &
 
     mScreenRec.draw();
     glDisable(GL_BLEND);
-    glDisable(GL_DEPTH_TEST);
+    glEnable(GL_DEPTH_TEST);
 }

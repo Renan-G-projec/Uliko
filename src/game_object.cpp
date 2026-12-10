@@ -20,6 +20,7 @@ void GameObject::draw(const Scene& scene, const PerspectiveCamera& camera, Shade
     if (!pModel || !pMaterial) return; 
     if (optionalShader)
     {
+        optionalShader->use();
         optionalShader->setMat4("uModel", getModelMatrix());
         optionalShader->setMat4("uCamera", camera.getMatrix());
         optionalShader->setVec3("uViewerPos", camera.position);

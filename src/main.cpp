@@ -256,7 +256,7 @@ int main()
 
             UlikoObject* uliko = ray.getUlikoObject();
             if (uliko) {
-                //blurDrawer.drawObjectAndBlur(scene, camera.getStruct(), *uliko);
+                blurDrawer.drawObjectAndBlur(scene, camera.getStruct(), *uliko, glm::vec3(1.0f, 0.02f, 0.4f));
             }
         }
 
