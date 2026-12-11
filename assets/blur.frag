@@ -45,18 +45,18 @@ float gausian_blur(vec2 position, float measureStep, sampler2D textureToPick)
 
 void main()
 {
-    float uStep = 0.05f; // u because i will take this to a uniform
+    float uStep = 0.005f; // u because i will take this to a uniform
     float intensity = 0.0f;
 
     if (uIsFirstPass)
     {
-        intensity = gausian_blur(aTexCoords, uStep, uMaskTexture) - texture(uMaskTexture, aTexCoords).a;
-        FragColor = texture(uMaskTexture, aTexCoords) * vec4(uColor, 1.0f) * intensity;
+        intensity = gausian_blur(aTexCoords, uStep, uMaskTexture);
+        FragColor = texture(uMaskTexture, aTexCoords) + vec4(uColor, 1.0f) * intensity;
     }
     else
     {
-        intensity = gausian_blur(aTexCoords, uStep, uPreviousBlur) - texture(uMaskTexture, aTexCoords).a;
-        FragColor = texture(uPreviousBlur, aTexCoords) * vec4(uColor, 1.0f) * intensity;
+        intensity = gausian_blur(aTexCoords, uStep, uPreviousBlur);
+        FragColor = texture(uPreviousBlur, aTexCoords) + vec4(uColor, 1.0f) * intensity;
     }
 
 }

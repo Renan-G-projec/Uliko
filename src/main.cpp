@@ -36,7 +36,7 @@
 #include "light.hpp"
 #include "debug_camera.hpp"
 #include "object_registry.hpp"
-#include "blur_drawer.hpp"
+#include "bloom_drawer.hpp"
 
 #define SKY_COLOR 0.25f, 0.45f, 0.75f, 1.0f
 
@@ -212,7 +212,7 @@ int main()
     Shader blurShader{"assets/screen.vert", "assets/blur.frag"};
     Shader screenShader{"assets/screen.vert", "assets/screen.frag"};
     Mesh screenRec {std::move(screenVao), std::move(screenVbo), std::move(screenEbo), screenIndices.size()};
-    BlurDrawer blurDrawer{{1280.0f, 720.0f}, screenRec, &maskShader, &blurShader, &screenShader};
+    BloomDrawer blurDrawer{{1280.0f, 720.0f}, screenRec, &maskShader, &blurShader, &screenShader};
 
     while (!glfwWindowShouldClose(window))
     {
@@ -250,15 +250,17 @@ int main()
 
         lightCubeMesh.draw();
 
+        blurDrawer.clear();
         Raycast ray{camera.getPosition(), camera.getStruct().getOrientation(), 10.0f, registry, physicsWorld};
         if (ray.collided())
         {
 
             UlikoObject* uliko = ray.getUlikoObject();
             if (uliko) {
-                blurDrawer.drawObjectAndBlur(scene, camera.getStruct(), *uliko, glm::vec3(1.0f, 0.02f, 0.4f));
+                blurDrawer.renderObject(scene, camera.getStruct(), *uliko, glm::vec3(1.0f, 0.02f, 0.4f), 12);
             }
         }
+        blurDrawer.renderBloom();
 
         glfwSwapBuffers(window);
     }
