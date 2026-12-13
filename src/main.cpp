@@ -22,8 +22,6 @@
 #include "BulletDynamics/Dynamics/btDiscreteDynamicsWorld.h"
 #include "BulletDynamics/Dynamics/btRigidBody.h"
 #include "camera.hpp"
-#include "fbo.hpp"
-#include "game_object.hpp"
 #include "raycast.hpp"
 #include "model_loader.hpp"
 #include "texture.hpp"
@@ -123,7 +121,8 @@ int main()
     scene.ambientIntensity = 0.1f;
 
     PointLight pointLight;
-    pointLight.position = {4.0f, 4.0f, 4.0f};
+    pointLight.position = {4.0f, 0.0f, 4.0f};
+    pointLight.color = {0.0f, 1.0f, 1.0f};
 
     scene.pointLights.push_back(pointLight);
 
