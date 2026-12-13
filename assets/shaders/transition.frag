@@ -26,6 +26,14 @@ uniform vec3 uViewerPos;
 uniform vec3 uAmbientColor;
 uniform float uAmbientIntensity;
 
+struct DirectionalLight
+{
+    vec3 direction;
+    vec3 color;
+    float intensity;
+};
+uniform DirectionalLight uDirectionalLight;
+
 struct PointLight 
 {
     vec3 position;
@@ -41,6 +49,31 @@ struct Material
     float specularIntensity;
     float shininess;
 };
+
+vec3 calculate_direcitonal_light(vec3 light_direction, vec3 light_color, float light_ambient, vec3 normal, float specular_sample, Material material)
+{
+    vec3 lightDir = normalize(light_direction);
+    vec3 viewerDir = normalize(uViewerPos - iPos);
+
+    float ambient = light_ambient;
+    float diffuse = max(0.0f, dot(normal, -light_direction));
+    float specular = pow(max(0.0f, dot(reflect(-lightDir, normal), viewerDir)), material.shininess) * material.specularIntensity * specular_sample;
+
+    return light_color * (ambient + diffuse + specular);
+};
+
+vec3 calculate_point_light(vec3 light_position, vec3 light_color, float light_ambient, vec3 normal, float specular_sample, Material material)
+{
+    vec3 lightDir = normalize(light_position - iPos);
+    vec3 viewerDir = normalize(uViewerPos - iPos);
+
+    float ambient = light_ambient;
+    float diffuse = max(0.0f, dot(normal, lightDir));
+    float specular = pow(max(0.0f, dot(reflect(-lightDir, normal), viewerDir)), material.shininess) * material.specularIntensity * specular_sample;
+
+    return light_color * (ambient + diffuse + specular);
+}
+
 uniform Material uOldMaterial;
 uniform Material uNewMaterial;
 uniform float uTime;
@@ -53,8 +86,7 @@ uniform float uTransitionBorderSize;
 
 void main()
 {
-    vec3 lightDir = normalize(uPointLight.position - iPos);
-    vec3 viewerDir = normalize(uViewerPos - iPos);
+    vec3 normal = normalize(iNormal);
 
     vec3 globalAmbientLight = uAmbientColor * uAmbientIntensity;
 
@@ -81,12 +113,11 @@ void main()
 
     if (distanceContribution + waveContribution - uTransitionBorderSize > 0) // OLD MATERIAL
     {
-        float pointLightAmbient = uPointLight.intensity;
-        float pointLightDiffuse = max(0.0f, dot(normalize(iNormal), lightDir));
-        float pointLightSpecular = pow(max(0.0f, dot(reflect(-lightDir, normalize(iNormal)), viewerDir)), uOldMaterial.shininess) * uOldMaterial.specularIntensity * float(texture(uOldMaterial.specular, iUV));
-        vec3 pointLight = uPointLight.color * (pointLightAmbient + pointLightDiffuse + pointLightSpecular);
+        float specularSample = float(texture(uOldMaterial.specular, iUV));
+        vec3 pointLight = calculate_point_light(uPointLight.position, uPointLight.color, uPointLight.intensity, normal, specularSample, uOldMaterial);
+        vec3 directionalLight = calculate_direcitonal_light(uDirectionalLight.direction, uDirectionalLight.color, uDirectionalLight.intensity, normal, specularSample, uOldMaterial);
 
-        FragColor = texture(uOldMaterial.albedo, iUV) * vec4(globalAmbientLight + pointLight, 1.0f) + vec4(uMaterialOverlayColor * uMaterialOverlayColorIntesity, 1.0);
+        FragColor = texture(uOldMaterial.albedo, iUV) * vec4(globalAmbientLight + pointLight + directionalLight, 1.0f) + vec4(uMaterialOverlayColor * uMaterialOverlayColorIntesity, 1.0);
     }
     else if (distanceContribution + waveContribution > 0) // Boder 
     {
@@ -94,12 +125,11 @@ void main()
     }
     else // NEW MATERIAL
     {
-        float pointLightAmbient = uPointLight.intensity;
-        float pointLightDiffuse = max(0.0f, dot(normalize(iNormal), lightDir));
-        float pointLightSpecular = pow(max(0.0f, dot(reflect(-lightDir, normalize(iNormal)), viewerDir)), uNewMaterial.shininess) * uNewMaterial.specularIntensity * float(texture(uNewMaterial.specular, iUV));
-        vec3 pointLight = uPointLight.color * (pointLightAmbient + pointLightDiffuse + pointLightSpecular);
+        float specularSample = float(texture(uNewMaterial.specular, iUV));
+        vec3 pointLight = calculate_point_light(uPointLight.position, uPointLight.color, uPointLight.intensity, normal, specularSample, uNewMaterial);
+        vec3 directionalLight = calculate_direcitonal_light(uDirectionalLight.direction, uDirectionalLight.color, uDirectionalLight.intensity, normal, specularSample, uNewMaterial);
 
-        FragColor = texture(uNewMaterial.albedo, iUV) * vec4(globalAmbientLight + pointLight, 1.0f) + vec4(uMaterialOverlayColor * uMaterialOverlayColorIntesity, 1.0);
+        FragColor = texture(uNewMaterial.albedo, iUV) * vec4(globalAmbientLight + pointLight + directionalLight, 1.0f) + vec4(uMaterialOverlayColor * uMaterialOverlayColorIntesity, 1.0);
     }
 }
 

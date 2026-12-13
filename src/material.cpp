@@ -16,6 +16,10 @@ void RenderMaterial::use(const Scene& scene)
     pShader->setVec3("uAmbientColor", scene.ambientColor);
     pShader->setFloat("uAmbientIntensity", scene.ambientIntensity);
 
+    pShader->setVec3("uDirectionalLight.direction", scene.directionalLights[0].direction);
+    pShader->setVec3("uDirectionalLight.color", scene.directionalLights[0].color);
+    pShader->setFloat("uDirectionalLight.intensity", scene.pointLights[0].intensity);
+
     pShader->setVec3("uPointLight.position", scene.pointLights[0].position);
     pShader->setVec3("uPointLight.color", scene.pointLights[0].color);
     pShader->setFloat("uPointLight.intensity", scene.pointLights[0].intensity);
