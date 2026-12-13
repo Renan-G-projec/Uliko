@@ -13,5 +13,6 @@ struct Scene
     glm::vec3 ambientColor {1.0f, 1.0f, 1.0f};
     GLfloat ambientIntensity {0.25f};
 
+    std::vector<DirectionalLight> directionalLights;
     std::vector<PointLight> pointLights;
 };

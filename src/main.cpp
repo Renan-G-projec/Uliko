@@ -127,11 +127,13 @@ int main()
 
     scene.pointLights.push_back(pointLight);
 
-    Shader transitionShader{"assets/main.vert", "assets/transition.frag"};
-    Shader materialShader{"assets/main.vert", "assets/main.frag"};
+    scene.directionalLights.push_back(DirectionalLight{});
+
+    Shader transitionShader{"assets/shaders/main.vert", "assets/shaders/transition.frag"};
+    Shader materialShader{"assets/shaders/main.vert", "assets/shaders/main.frag"};
 
     ModelLoader loader;
-    Model model = loader.loadModel("assets/box.fbx");
+    Model model = loader.loadModel("assets/models/box.fbx");
 
     glfwSwapInterval(1);
     float previousTime = glfwGetTime();
@@ -147,21 +149,21 @@ int main()
 
     Mesh lightCubeMesh{std::move(lightVao), std::move(lightVbo), std::move(lightEbo), lightCubeIndices.size()};
 
-    Shader lightCubeShader{"assets/light_cube.vert", "assets/light_cube.frag"};
+    Shader lightCubeShader{"assets/shaders/light_cube.vert", "assets/shaders/light_cube.frag"};
 
     Texture metal;
-    metal.loadFromFile("assets/metal.png");
+    metal.loadFromFile("assets/textures/metal.png");
 
     Texture metalSpecular;
-    metalSpecular.loadFromFile("assets/metal_specular.png");
+    metalSpecular.loadFromFile("assets/textures/metal_specular.png");
 
     RenderMaterial metalMaterial{&metal, &metalSpecular, &materialShader, 16, 256};
 
     Texture wood;
-    wood.loadFromFile("assets/wood.png");
+    wood.loadFromFile("assets/textures/wood.png");
     
     Texture woodSpecular;
-    woodSpecular.loadFromFile("assets/wood_specular.png");
+    woodSpecular.loadFromFile("assets/textures/wood_specular.png");
 
     RenderMaterial woodMaterial{&wood, &woodSpecular, &materialShader, 1, 32};
 
@@ -180,7 +182,7 @@ int main()
     physicsWorld.addRigidBody(&floor);
 
     btBoxShape boxShape{{0.8f, 0.8f, 0.8f}};
-    Shader borderShader {"assets/border.vert", "assets/border.frag"};
+    Shader borderShader {"assets/shaders/border.vert", "assets/shaders/border.frag"};
 
     ObjectRegistry registry;
 
@@ -208,9 +210,9 @@ int main()
     screenEbo.setData(screenIndices);
     screenVao.defineAttribute(0, 2, GL_FLOAT, sizeof(GLfloat) * 2, NULL);
 
-    Shader maskShader{"assets/blur_mask.vert", "assets/blur_mask.frag"};
-    Shader blurShader{"assets/screen.vert", "assets/blur.frag"};
-    Shader screenShader{"assets/screen.vert", "assets/screen.frag"};
+    Shader maskShader{"assets/shaders/blur_mask.vert", "assets/shaders/blur_mask.frag"};
+    Shader blurShader{"assets/shaders/screen.vert", "assets/shaders/blur.frag"};
+    Shader screenShader{"assets/shaders/screen.vert", "assets/shaders/screen.frag"};
     Mesh screenRec {std::move(screenVao), std::move(screenVbo), std::move(screenEbo), screenIndices.size()};
     BloomDrawer blurDrawer{{1280.0f, 720.0f}, screenRec, &maskShader, &blurShader, &screenShader};
 
