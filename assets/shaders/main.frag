@@ -10,6 +10,14 @@ uniform vec3 uViewerPos;
 uniform vec3 uAmbientColor;
 uniform float uAmbientIntensity;
 
+struct DirectionalLight
+{
+    vec3 direction;
+    vec3 color;
+    float intensity;
+};
+uniform DirectionalLight uDirectionalLight;
+
 struct PointLight 
 {
     vec3 position;
@@ -27,17 +35,30 @@ struct Material
 };
 uniform Material uMaterial;
 
+vec3 calculate_point_light(vec3 light_position, vec3 light_color, float light_ambient)
+{
+    vec3 normal = normalize(iNormal);
+    vec3 lightDir = normalize(light_position - iPos);
+    vec3 viewerDir = normalize(uViewerPos - iPos);
+
+    float textureContribution = float(texture(uMaterial.specular, iUV));
+
+    float ambient = light_ambient;
+    float diffuse = max(0.0f, dot(normal, lightDir));
+    float specular = pow(max(0.0f, dot(reflect(-lightDir, normal), viewerDir)), uMaterial.shininess) * uMaterial.specularIntensity * textureContribution;
+
+    return light_color * (ambient + diffuse + specular);
+}
+
 void main()
 {
+    vec3 normal = normalize(iNormal);
     vec3 lightDir = normalize(uPointLight.position - iPos);
     vec3 viewerDir = normalize(uViewerPos - iPos);
 
     vec3 globalAmbientLight = uAmbientColor * uAmbientIntensity;
     
-    float pointLightAmbient = uPointLight.intensity;
-    float pointLightDiffuse = max(0.0f, dot(normalize(iNormal), lightDir));
-    float pointLightSpecular = pow(max(0.0f, dot(reflect(-lightDir, normalize(iNormal)), viewerDir)), uMaterial.shininess) * uMaterial.specularIntensity * float(texture(uMaterial.specular, iUV));
-    vec3 pointLight = uPointLight.color * (pointLightAmbient + pointLightDiffuse + pointLightSpecular);
+    vec3 pointLight = calculate_point_light(uPointLight.position, uPointLight.color, uPointLight.intensity);
 
     FragColor = texture(uMaterial.albedo, iUV) * vec4(globalAmbientLight + pointLight, 1.0f);
 }
