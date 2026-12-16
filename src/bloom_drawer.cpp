@@ -17,7 +17,7 @@ void BloomDrawer::clear()
     FBO::unbind();
 }
 
-void BloomDrawer::renderObject(const Scene &scene, const PerspectiveCamera &camera, GameObject &object, const glm::vec3 &color, short passes)
+void BloomDrawer::renderObject(const Scene &scene, const PerspectiveCamera &camera, GameObject &object, const glm::vec4 &color, short passes)
 {
     assert(passes > 0 && "Error: Cannot render something with 0 passes");
 
@@ -29,13 +29,16 @@ void BloomDrawer::renderObject(const Scene &scene, const PerspectiveCamera &came
 
     mMaskFbo.getColorTexture()->use(0);
     pBlurShader->use();
-    pBlurShader->setVec3("uColor", color);
+    pBlurShader->setVec4("uColor", color);
     pBlurShader->setInt("uMaskTexture", 0);
     pBlurShader->setInt("uPreviousBlur", 1);
 
     bool horizontal = false;
 
+    float step = glm::min(0.005f, 0.005f * 1 / (object.getPosition() - camera.position).length());
+
     mMaskFbo.getColorTexture()->use(0);
+    pBlurShader->setFloat("uStep", step);
     pBlurShader->setBool("uIsFirstPass", true);
     pBlurShader->setBool("uIsHorizontal", horizontal);
 
@@ -46,12 +49,17 @@ void BloomDrawer::renderObject(const Scene &scene, const PerspectiveCamera &came
     FBO* currentFbo = &mBlurFboB;
     FBO* otherFbo = &mBlurFboA;
 
+    glEnable(GL_BLEND);
+    glDisable(GL_DEPTH_TEST);
+
     for (short pass = passes; pass > 0; --pass)
     {
         horizontal = !horizontal;
+        step *= 0.9;
         currentFbo->bind();
         otherFbo->getColorTexture()->use(1);
 
+        pBlurShader->setFloat("uStep", step);
         pBlurShader->setBool("uIsFirstPass", false);
         pBlurShader->setBool("uIsHorizontal", horizontal);
 
@@ -60,8 +68,6 @@ void BloomDrawer::renderObject(const Scene &scene, const PerspectiveCamera &came
         currentFbo = std::exchange(otherFbo, currentFbo);
     }
 
-    glEnable(GL_BLEND);
-    glDisable(GL_DEPTH_TEST);
     glBlendFunc(GL_ONE, GL_ONE);
 
     // Remove from bloom the mask

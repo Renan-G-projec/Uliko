@@ -24,9 +24,10 @@ public:
     void setFloat(const char* uniform, const float val);
     void setBool(const char* uniform, const bool val);
     void setInt(const char* uniform, const int val);
-    void setVec3(const char* uniform, const glm::vec3 val);
-    void setVec2(const char* uniform, const glm::vec2 val);
-    void setMat4(const char* uniform, const glm::mat4 val);
+    void setVec4(const char* uniform, const glm::vec4& val);
+    void setVec3(const char* uniform, const glm::vec3& val);
+    void setVec2(const char* uniform, const glm::vec2& val);
+    void setMat4(const char* uniform, const glm::mat4& val);
 
 private:
     std::unordered_map<const char*, GLint> mUniformCache;

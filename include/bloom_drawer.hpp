@@ -25,7 +25,7 @@ public:
     ~BloomDrawer() = default;
 
     void clear();
-    void renderObject(const Scene& scene, const PerspectiveCamera& camera, GameObject& object, const glm::vec3& color = {1.0f, 1.0f, 1.0f}, short passes = 2);
+    void renderObject(const Scene& scene, const PerspectiveCamera& camera, GameObject& object, const glm::vec4& color = {1.0f, 1.0f, 1.0f, 1.0f}, short passes = 2);
     void renderBloom(); // Draws all the bloom effect to the screen respectivelly
 
 private:
