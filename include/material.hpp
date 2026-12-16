@@ -1,6 +1,7 @@
 // Ad Maiorem Dei Gloriam!
 #pragma once
 
+#include <BulletDynamics/Dynamics/btRigidBody.h>
 #include <glad/gl.h>
 #include "texture.hpp"
 #include "shader.hpp"
@@ -28,4 +29,16 @@ protected:
 
     GLfloat mSpecularIntensity;
     GLfloat mShininess;
+};
+
+struct PhysicsMaterial
+{
+    float density = 1.0f; // kg -> meters
+    float elasticity = 0.1f; // If were foing 10m/s them we should return 1m/s
+};
+
+struct GameMaterial
+{
+    PhysicsMaterial physicsMaterial;
+    RenderMaterial renderMaterial;
 };
