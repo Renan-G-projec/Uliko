@@ -20,7 +20,7 @@ public:
     UlikoMaterialRegistry(); // Loads textures and shaders, materials etc
     UlikoMaterialRegistry(const UlikoMaterialRegistry& other) = delete;
 
-    GameMaterial getData(const UlikoMaterial material);
+    GameMaterial getData(const UlikoMaterial material) { return mMaterials[material]; };
     Shader* getMaterialShader() { return &mMaterialShader; }
 
 private:

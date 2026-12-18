@@ -23,6 +23,7 @@ Texture::Texture(Texture&& other)
         mWrapX{other.mWrapX},
         mWrapY{other.mWrapY} {}
 
+
 Texture::~Texture()
 {
     glDeleteTextures(1, &mId);
