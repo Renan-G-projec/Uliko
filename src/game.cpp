@@ -4,6 +4,8 @@
 #include "BulletCollision/CollisionDispatch/btCollisionDispatcher.h"
 #include "BulletDynamics/ConstraintSolver/btSequentialImpulseConstraintSolver.h"
 #include "BulletDynamics/Dynamics/btDiscreteDynamicsWorld.h"
+#include "bloom_drawer.hpp"
+#include "input_manager.hpp"
 #include "uliko_material.hpp"
 #include <iostream>
 
@@ -13,9 +15,14 @@ Game::Game(glm::ivec2 screensize)
 
 Game::~Game()
 {
-    std::cout << "Game: Destroying window and opengGL context...\n";
-    glfwDestroyWindow(pWindow);
-    glfwTerminate();
+    // If anyoone is reading this, i know i should use smart pointers, but it is not needed at this scope and im too lazy today :p
+    std::cout << "Game: Unloading general dependencies...\n";
+    delete pScreenShader;
+    delete pScreenMesh;
+    delete pBloomDrawer;
+
+    std::cout << "Game: Deleting Inputs...\n";
+    delete pInputManager;
 
     std::cout << "Game: Deleting materials...\n";
     delete pMaterialRegistry;
@@ -26,6 +33,10 @@ Game::~Game()
     delete mPhysicsWorld.broadphase;
     delete mPhysicsWorld.dispatcher;
     delete mPhysicsWorld.config;
+
+    std::cout << "Game: Destroying window and opengGL context...\n";
+    glfwDestroyWindow(pWindow);
+    glfwTerminate();
 }
 
 void Game::loadWindow()
@@ -49,6 +60,51 @@ void Game::loadWindow()
     pWindow = window;
 }
 
+void Game::loadOpenGL()
+{
+    std::cout << "Game: Creating opengGL context...\n";
+
+    glfwMakeContextCurrent(pWindow);
+
+    gladLoadGL(glfwGetProcAddress);
+}
+
+void Game::loadGeneralDependencies()
+{
+    std::cout << "Game: Loading General Dependencies...\n";
+
+    // std::array would be better but a microoptimization (?)
+    std::vector<GLfloat> screenVertices =
+    {
+        -1.0f, -1.0f,
+        1.0f, -1.0f,
+        -1.0f, 1.0f,
+        1.0f, 1.0f,
+    };
+
+    std::vector<GLuint> screenIndices = 
+    {
+        0, 1, 2,
+        2, 1, 3
+    };
+
+    VAO screenVao;
+    screenVao.bind();
+    VBO screenVbo{screenVertices};
+    screenVbo.bind();
+    EBO screenEbo{screenIndices};
+    screenEbo.bind();
+
+    // The shader only needs vec2
+    screenVao.defineAttribute(0, 2, GL_FLOAT, 2 * sizeof(GLfloat), NULL);
+
+    pScreenMesh = new Mesh(std::move(screenVao), std::move(screenVbo), std::move(screenEbo), screenIndices.size());
+
+    pScreenShader = new Shader("assets/shaders/screen.vert", "assets/shaders/screen.frag");
+
+    pBloomDrawer = new BloomDrawer(mScreensize, *pScreenMesh, pScreenShader, "assets/shaders/blur_mask.vert", "assets/shaders/blur_mask.frag", "assets/shaders/screen.vert", "assets/shaders/blur.frag");
+}
+
 void Game::configurePhysics()
 {
     std::cout << "Game: Configuring physics...\n";
@@ -61,19 +117,16 @@ void Game::configurePhysics()
     mPhysicsWorld.world = new btDiscreteDynamicsWorld{mPhysicsWorld.dispatcher, mPhysicsWorld.broadphase, mPhysicsWorld.solver, mPhysicsWorld.config};
 }
 
-void Game::loadOpenGL()
-{
-    std::cout << "Game: Creating opengGL context...\n";
-
-    glfwMakeContextCurrent(pWindow);
-
-    gladLoadGL(glfwGetProcAddress);
-}
-
 void Game::loadMaterials()
 {
     std::cout << "Game: Loading Materials...\n";
     pMaterialRegistry = new UlikoMaterialRegistry();
+}
+
+void Game::loadInputs()
+{
+    std::cout << "Game: Loading inputs...\n";
+    pInputManager = new InputManager(pWindow);
 }
 
 void Game::run()
@@ -82,4 +135,6 @@ void Game::run()
     loadOpenGL();
     configurePhysics();
     loadMaterials();
+    loadInputs();
+    loadGeneralDependencies();
 }

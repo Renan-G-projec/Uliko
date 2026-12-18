@@ -41,6 +41,8 @@ private:
     void loadOpenGL();
     void configurePhysics();
     void loadMaterials();
+    void loadInputs();
+    void loadGeneralDependencies();
     void loadShaders();
     void loadScreenRect();
 
