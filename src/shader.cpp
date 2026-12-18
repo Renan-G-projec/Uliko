@@ -2,6 +2,7 @@
 #include <fstream>
 #include <iostream>
 #include <glm/gtc/type_ptr.hpp>
+#include <utility>
 #include "shader.hpp"
 
 #ifndef NDEBUG
@@ -20,6 +21,14 @@ Shader::Shader(const char* versrc, const char* fragsrc)
     attach(fragsrc, GL_FRAGMENT_SHADER);
     link();
 }
+
+Shader::Shader(Shader&& other)
+    :   mId{std::exchange(other.mId, 0)},
+        mUniformCache{std::move(other.mUniformCache)}
+        #ifndef NDEBUG
+            , mShaderSources{std::move(other.mShaderSources)}
+        #endif
+{}
 
 Shader::~Shader()
 {

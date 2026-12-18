@@ -12,6 +12,7 @@ public:
     VBO(const std::vector<Vertex>& data);
     VBO(const std::vector<GLfloat>& data);
     VBO(VBO&& other);
+    VBO& operator=(VBO&& other);
     VBO(const VBO& other) = delete;
     ~VBO();
 

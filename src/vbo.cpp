@@ -23,6 +23,12 @@ VBO::VBO(const std::vector<GLfloat>& data)
 VBO::VBO(VBO&& other)
     : mId{std::exchange(other.mId, 0)} {};
 
+VBO& VBO::operator=(VBO &&other)
+{
+    mId = std::exchange(other.mId, 0);
+    return *this;
+}
+
 VBO::~VBO()
 {
     glDeleteBuffers(1, &mId);

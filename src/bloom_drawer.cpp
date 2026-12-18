@@ -23,24 +23,24 @@ void BloomDrawer::renderObject(const Scene &scene, const PerspectiveCamera &came
 
     mMaskFbo.bind();
 
-    object.draw(scene, camera, pMaskShader);
+    object.draw(scene, camera, &mMaskShader);
     
     mBlurFboA.bind();    
 
     mMaskFbo.getColorTexture()->use(0);
-    pBlurShader->use();
-    pBlurShader->setVec4("uColor", color);
-    pBlurShader->setInt("uMaskTexture", 0);
-    pBlurShader->setInt("uPreviousBlur", 1);
+    mBlurShader.use();
+    mBlurShader.setVec4("uColor", color);
+    mBlurShader.setInt("uMaskTexture", 0);
+    mBlurShader.setInt("uPreviousBlur", 1);
 
     bool horizontal = false;
 
     float step = glm::min(0.005f, 0.005f * 1 / (object.getPosition() - camera.position).length());
 
     mMaskFbo.getColorTexture()->use(0);
-    pBlurShader->setFloat("uStep", step);
-    pBlurShader->setBool("uIsFirstPass", true);
-    pBlurShader->setBool("uIsHorizontal", horizontal);
+    mBlurShader.setFloat("uStep", step);
+    mBlurShader.setBool("uIsFirstPass", true);
+    mBlurShader.setBool("uIsHorizontal", horizontal);
 
     passes--;
 
@@ -59,9 +59,9 @@ void BloomDrawer::renderObject(const Scene &scene, const PerspectiveCamera &came
         currentFbo->bind();
         otherFbo->getColorTexture()->use(1);
 
-        pBlurShader->setFloat("uStep", step);
-        pBlurShader->setBool("uIsFirstPass", false);
-        pBlurShader->setBool("uIsHorizontal", horizontal);
+        mBlurShader.setFloat("uStep", step);
+        mBlurShader.setBool("uIsFirstPass", false);
+        mBlurShader.setBool("uIsHorizontal", horizontal);
 
         mScreenRec.draw();
 

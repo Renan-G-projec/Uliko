@@ -10,6 +10,12 @@ VAO::VAO()
 VAO::VAO(VAO&& other)
     : mId{std::exchange(other.mId, 0)} {}
 
+VAO& VAO::operator=(VAO&& other)
+{
+    mId = std::exchange(other.mId, 0);
+    return *this;
+}
+
 VAO::~VAO()
 {
     glDeleteVertexArrays(1, &mId);

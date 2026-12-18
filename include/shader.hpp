@@ -13,6 +13,8 @@ class Shader
 public:
     Shader();
     Shader(const char *versrc, const char *fragsrc);
+
+    Shader(Shader&& other);
     Shader(const Shader& other) = delete;
     ~Shader();
 

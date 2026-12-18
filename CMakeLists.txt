@@ -62,6 +62,8 @@ target_sources(Uliko PRIVATE
     src/fbo.cpp
     src/bloom_drawer.cpp
     src/input_manager.cpp
+    src/game.cpp
+    src/uliko_material.cpp
 
     external/stb/stb_image.cpp
     external/glad/src/gl.c

@@ -16,6 +16,12 @@ EBO::EBO(const std::vector<GLuint>& data)
 EBO::EBO(EBO&& other)
     : mId{std::exchange(other.mId, 0)} {}
 
+EBO& EBO::operator=(EBO&& other)
+{
+    mId = std::exchange(other.mId, 0);
+    return *this;
+}
+
 EBO::~EBO()
 {
     glDeleteBuffers(1, &mId);

@@ -26,6 +26,15 @@ Mesh::Mesh(VAO&& vao, VBO&& vbo, EBO&& ebo, size_t numIndices)
 {
 }
 
+Mesh& Mesh::operator=(Mesh&& other) 
+{
+    mNumIndices = other.mNumIndices;
+    mVao = std::move(other.mVao);
+    mVbo = std::move(other.mVbo);
+    mEbo = std::move(other.mEbo);
+    return *this;
+}
+
 void Mesh::bind()
 {
     mVao.bind();

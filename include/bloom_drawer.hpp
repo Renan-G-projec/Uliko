@@ -12,14 +12,15 @@
 class BloomDrawer
 {
 public:
-    BloomDrawer(glm::ivec2 screensize, Mesh& screenRec, Shader* maskShader, Shader* blurShader, Shader* screenShader)
+    BloomDrawer(glm::ivec2 screensize, Mesh& screenRec, Shader* screenShader, const char *maskShaderVertexSrc, const char *maskShaderFragmentSrc, const char *blurShaderVertexSrc, const char *blurShaderFragmentSrc)
         :   mScreenRec{screenRec},
             mBlurFboA{screensize.x, screensize.y, false}, 
             mBlurFboB{screensize.x, screensize.y, false},
             mMaskFbo{screensize.x, screensize.y, false}, 
-            pMaskShader{maskShader}, 
-            pBlurShader{blurShader},
-            pScreenShader{screenShader}
+            pScreenShader{screenShader},
+            mMaskShader{maskShaderVertexSrc, maskShaderFragmentSrc},
+            mBlurShader{blurShaderVertexSrc, blurShaderFragmentSrc}
+            
     {};
     BloomDrawer(const BloomDrawer& other) = delete;
     ~BloomDrawer() = default;
@@ -32,8 +33,10 @@ private:
     Mesh& mScreenRec;
     FBO mBlurFboA, mBlurFboB;
     FBO mMaskFbo;
+
     FBO* pLastDrawFBO;
-    Shader* pMaskShader;
-    Shader* pBlurShader;
     Shader* pScreenShader;
+
+    Shader mMaskShader;
+    Shader mBlurShader;
 };
