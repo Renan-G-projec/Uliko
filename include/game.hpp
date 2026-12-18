@@ -7,6 +7,7 @@
 #include "BulletDynamics/ConstraintSolver/btSequentialImpulseConstraintSolver.h"
 #include "BulletDynamics/Dynamics/btDiscreteDynamicsWorld.h"
 #include "game_object.hpp"
+#include "player.hpp"
 #include "uliko_object.hpp"
 #include "scene.hpp"
 #include "bloom_drawer.hpp"
@@ -30,7 +31,7 @@ struct PhysicsWorld
 class Game
 {
 public:
-    Game(glm::ivec2 screensize = {1280.0f, 720.0f});
+    Game(glm::ivec2 screensize = {1280, 720});
     Game(const Game& other) = delete;
     ~Game();
 
@@ -53,7 +54,7 @@ private:
 
     PhysicsWorld mPhysicsWorld;
 
-    glm::vec2 mScreensize;
+    glm::ivec2 mScreensize;
     Mesh* pScreenMesh;
     Shader* pScreenShader;
 
@@ -66,5 +67,7 @@ private:
 
     std::vector<GameObject> mObjects;
     std::vector<UlikoObject> mUlikoObjects;
+
+    Player mPlayer;
 
 };

@@ -4,9 +4,12 @@
 #include "BulletCollision/CollisionDispatch/btCollisionDispatcher.h"
 #include "BulletDynamics/ConstraintSolver/btSequentialImpulseConstraintSolver.h"
 #include "BulletDynamics/Dynamics/btDiscreteDynamicsWorld.h"
+#include "GLFW/glfw3.h"
 #include "bloom_drawer.hpp"
+#include "game_object.hpp"
 #include "input_manager.hpp"
 #include "uliko_material.hpp"
+#include "uliko_object.hpp"
 #include <iostream>
 
 Game::Game(glm::ivec2 screensize)
@@ -129,6 +132,51 @@ void Game::loadInputs()
     pInputManager = new InputManager(pWindow);
 }
 
+void Game::draw()
+{
+    for (GameObject& object : mObjects)
+    {
+        object.draw(mScene, mPlayer.getCamera());
+    }
+
+    for (UlikoObject& object : mUlikoObjects)
+    {
+        object.draw(mScene, mPlayer.getCamera());
+    }
+
+    for (GameObject& object : mObjects)
+    {
+        object.postDraw(mScene, mPlayer.getCamera());
+    }
+
+    for (UlikoObject& object : mUlikoObjects)
+    {
+        object.postDraw(mScene, mPlayer.getCamera());
+    }
+
+    glfwSwapBuffers(pWindow);
+};
+
+void Game::update(float dt) 
+{
+    glfwPollEvents();
+    pInputManager->update();
+    mPhysicsWorld.world->stepSimulation(dt);
+
+    mPlayer.update(dt, *pInputManager, *mPhysicsWorld.world);
+
+    for (GameObject& object : mObjects)
+    {
+        object.update(dt);
+    }
+
+    for (UlikoObject& object : mUlikoObjects)
+    {
+        object.update(dt);
+    }
+
+};
+
 void Game::run()
 {
     loadWindow();
@@ -137,4 +185,16 @@ void Game::run()
     loadMaterials();
     loadInputs();
     loadGeneralDependencies();
+
+    float lastFrameTime = glfwGetTime();
+
+    while (!glfwWindowShouldClose(pWindow))
+    {
+        float currentFrameTime = glfwGetTime();
+        float dt = currentFrameTime - lastFrameTime;
+        lastFrameTime = currentFrameTime;
+
+        update(dt);
+        draw();
+    }
 }

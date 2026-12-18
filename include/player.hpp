@@ -3,15 +3,41 @@
 
 #include <glm/vec3.hpp>
 
+#include <BulletDynamics/Dynamics/btRigidBody.h>
+#include "BulletCollision/CollisionShapes/btBoxShape.h"
+#include "BulletDynamics/Dynamics/btDiscreteDynamicsWorld.h"
+#include "LinearMath/btDefaultMotionState.h"
+#include "input_manager.hpp"
 #include "camera.hpp"
 
 class Player
 {
 public:
-    
-private:
-    glm::vec3 mPosition;
-    PerspectiveCamera mCamera;
+    Player() = default;
+    Player(const Player& other) = delete;
 
+    void setup(btDiscreteDynamicsWorld& physicsWorld);
+
+    void update(float dt, InputManager& inputManager, btDiscreteDynamicsWorld& physicsWorld);
+    // The player doesnt need to be drawn yet
+    
+    PerspectiveCamera& getCamera() { return mCamera; }
+    void setPosition(glm::vec3 position);
+
+private:
+    glm::vec3 mPosition {0.0f, 0.0f, 0.0f};
+    glm::vec3 mVelocity {0.0f, 0.0f, 0.0f};
+    PerspectiveCamera mCamera{};
+    bool mIsOnGround = false;
+
+    struct Body
+    {
+        btDefaultMotionState motionState{};
+        btBoxShape collisionShape{{1.0f, 2.0f, 1.0f}};
+        btRigidBody body{0.0f, &motionState, &collisionShape};
+    };
+    Body mPhysicsBody{};
+
+    void calculateOnGround(btDiscreteDynamicsWorld& physicsWorld);
 
 };
