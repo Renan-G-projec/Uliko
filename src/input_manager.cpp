@@ -1,6 +1,7 @@
 // Ad Maiorem Dei Gloriam!
-#include "GLFW/glfw3.h"
-#include <input_manager.hpp>
+#include <GLFW/glfw3.h>
+#include <iostream>
+#include "input_manager.hpp"
 
 InputManager::InputManager(GLFWwindow* window)
     : pWindow{window}
@@ -11,14 +12,14 @@ InputManager::InputManager(GLFWwindow* window)
 
 void InputManager::update()
 {
-    for (const std::pair<int, bool> keyState : mKeyState)
+    for (const std::pair<const int, bool>& keyState : mKeyState)
     {
         mLastFrameKeyState[keyState.first] = keyState.second;
         mKeyState[keyState.first] = glfwGetKey(pWindow, keyState.first) == GLFW_PRESS;
     }
 }
 
-bool InputManager::isKeyDown(int key)
+bool InputManager::isKeyDown(const int key)
 {
     const auto it = mKeyState.find(key);
     if (it == mKeyState.end())
@@ -30,17 +31,17 @@ bool InputManager::isKeyDown(int key)
     return mKeyState[key];
 }
 
-bool InputManager::isKeyUp(int key)
+bool InputManager::isKeyUp(const int key)
 {
     return !isKeyDown(key);
 }
 
-bool InputManager::isKeyReleased(int key)
+bool InputManager::isKeyReleased(const int key)
 {
     return isKeyUp(key) && mLastFrameKeyState[key];
 }
 
-bool InputManager::isKeyPressed(int key)
+bool InputManager::isKeyPressed(const int key)
 {
     return isKeyDown(key) && !mLastFrameKeyState[key];
 }

@@ -25,9 +25,10 @@ public:
     void setPosition(glm::vec3 position);
 
 private:
+    PerspectiveCamera mCamera{};
     glm::vec3 mPosition {0.0f, 0.0f, 0.0f};
     glm::vec3 mVelocity {0.0f, 0.0f, 0.0f};
-    PerspectiveCamera mCamera{};
+    float mSpeed = 10.0f;
     bool mIsOnGround = false;
 
     struct Body

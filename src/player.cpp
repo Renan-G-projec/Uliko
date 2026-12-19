@@ -3,6 +3,7 @@
 #include "BulletDynamics/Dynamics/btRigidBody.h"
 #include "LinearMath/btTransform.h"
 #include "LinearMath/btVector3.h"
+#include <iostream>
 
 
 void Player::setup(btDiscreteDynamicsWorld& physicsWorld)
@@ -13,6 +14,9 @@ void Player::setup(btDiscreteDynamicsWorld& physicsWorld)
 
 void Player::update(float dt, InputManager& inputManager, btDiscreteDynamicsWorld& physicsWorld)
 {
+    mVelocity.x = 0.0f;
+    mVelocity.z = 0.0f;
+
     calculateOnGround(physicsWorld);
     if (mIsOnGround)
     {
@@ -23,6 +27,16 @@ void Player::update(float dt, InputManager& inputManager, btDiscreteDynamicsWorl
         mVelocity.y += physicsWorld.getGravity().y() * dt;
     }
 
+    glm::vec3 orientation = mCamera.getOrientation();
+    orientation.y = 0.0f;
+
+    glm::vec3 right = mCamera.getRight();
+    right.y = 0.0f;
+
+    if (inputManager.isKeyDown(GLFW_KEY_W)) mVelocity += orientation * mSpeed;
+    if (inputManager.isKeyDown(GLFW_KEY_S)) mVelocity -= orientation * mSpeed;
+    if (inputManager.isKeyDown(GLFW_KEY_D)) mVelocity += right * mSpeed;
+    if (inputManager.isKeyDown(GLFW_KEY_A)) mVelocity -= right * mSpeed;
 
     mPhysicsBody.body.setLinearVelocity({mVelocity.x, mVelocity.y, mVelocity.z});
     syncWithPhysics();

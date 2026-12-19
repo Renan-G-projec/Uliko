@@ -16,10 +16,10 @@ public:
     void setWindow(GLFWwindow* window) { pWindow = window; }
     void update();
 
-    bool isKeyPressed(int key);
-    bool isKeyDown(int key);
-    bool isKeyUp(int key);
-    bool isKeyReleased(int key);
+    bool isKeyPressed(const int key);
+    bool isKeyDown(const int key);
+    bool isKeyUp(const int key);
+    bool isKeyReleased(const int key);
 
 private:
     GLFWwindow* pWindow {nullptr};
