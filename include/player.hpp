@@ -34,10 +34,11 @@ private:
     {
         btDefaultMotionState motionState{};
         btBoxShape collisionShape{{1.0f, 2.0f, 1.0f}};
-        btRigidBody body{0.0f, &motionState, &collisionShape};
+        btRigidBody body{2.0f, &motionState, &collisionShape};
     };
     Body mPhysicsBody{};
 
     void calculateOnGround(btDiscreteDynamicsWorld& physicsWorld);
+    void syncWithPhysics();
 
 };

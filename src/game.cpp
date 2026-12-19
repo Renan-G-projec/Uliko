@@ -11,6 +11,7 @@
 #include "uliko_material.hpp"
 #include "uliko_object.hpp"
 #include <iostream>
+#include <new>
 
 Game::Game(glm::ivec2 screensize)
     : mScreensize{screensize}
@@ -19,10 +20,17 @@ Game::Game(glm::ivec2 screensize)
 Game::~Game()
 {
     // If anyoone is reading this, i know i should use smart pointers, but it is not needed at this scope and im too lazy today :p
+    std::cout << "Game: Unloading floor...\n";
+    delete pFloorMesh;
+
+    std::cout << "Game: Unloading Shaders...\n";
+    delete pUntexturedShader;
+    delete pDefaultShader;
+
     std::cout << "Game: Unloading general dependencies...\n";
+    delete pBloomDrawer;
     delete pScreenShader;
     delete pScreenMesh;
-    delete pBloomDrawer;
 
     std::cout << "Game: Deleting Inputs...\n";
     delete pInputManager;
@@ -42,37 +50,38 @@ Game::~Game()
     glfwTerminate();
 }
 
-void Game::loadWindow()
+bool Game::loadWindow()
 {
     std::cout << "Game: Creating window...\n";
-
-    constexpr int width = 1280;
-    constexpr int height = 720;
 
     if (glfwInit() != GLFW_TRUE)
     {
         std::cerr << "Error: Could not initialize GLFW\n";
+        return false;
     }
 
-    GLFWwindow *window = glfwCreateWindow(width, height, "Uliko", NULL, NULL);
+    GLFWwindow *window = glfwCreateWindow(mScreensize.x, mScreensize.y, "Uliko", NULL, NULL);
     if (!window)
     {
         std::cerr << "Error: Could not initialize window\n";
+        return false;
     }
 
     pWindow = window;
+    return true;
 }
 
-void Game::loadOpenGL()
+bool Game::loadOpenGL()
 {
     std::cout << "Game: Creating opengGL context...\n";
 
     glfwMakeContextCurrent(pWindow);
 
-    gladLoadGL(glfwGetProcAddress);
+    bool success = gladLoadGL(glfwGetProcAddress);
+    return success;
 }
 
-void Game::loadGeneralDependencies()
+bool Game::loadGeneralDependencies()
 {
     std::cout << "Game: Loading General Dependencies...\n";
 
@@ -101,39 +110,138 @@ void Game::loadGeneralDependencies()
     // The shader only needs vec2
     screenVao.defineAttribute(0, 2, GL_FLOAT, 2 * sizeof(GLfloat), NULL);
 
-    pScreenMesh = new Mesh(std::move(screenVao), std::move(screenVbo), std::move(screenEbo), screenIndices.size());
+    pScreenMesh = new (std::nothrow) Mesh(std::move(screenVao), std::move(screenVbo), std::move(screenEbo), screenIndices.size());
 
-    pScreenShader = new Shader("assets/shaders/screen.vert", "assets/shaders/screen.frag");
+    pScreenShader = new (std::nothrow) Shader("assets/shaders/screen.vert", "assets/shaders/screen.frag");
 
-    pBloomDrawer = new BloomDrawer(mScreensize, *pScreenMesh, pScreenShader, "assets/shaders/blur_mask.vert", "assets/shaders/blur_mask.frag", "assets/shaders/screen.vert", "assets/shaders/blur.frag");
+    pBloomDrawer = new (std::nothrow) BloomDrawer(mScreensize, *pScreenMesh, pScreenShader, "assets/shaders/blur_mask.vert", "assets/shaders/blur_mask.frag", "assets/shaders/screen.vert", "assets/shaders/blur.frag");
+
+    bool success = (pScreenMesh && pScreenShader && pBloomDrawer);
+    return success;
 }
 
-void Game::configurePhysics()
+bool Game::configurePhysics()
 {
     std::cout << "Game: Configuring physics...\n";
     
-    mPhysicsWorld.config = new btDefaultCollisionConfiguration();
-    mPhysicsWorld.dispatcher = new btCollisionDispatcher(mPhysicsWorld.config);
-    mPhysicsWorld.broadphase = new btDbvtBroadphase{};
+    // In fail, all of the unnalocated will be nullptr, which is safe to delete anyways
+    // std::nothrow cannot be used in some bullet classes as they overload new
+    mPhysicsWorld.config = new (std::nothrow) btDefaultCollisionConfiguration();
+    if (!mPhysicsWorld.config) return false;
+
+    mPhysicsWorld.dispatcher = new (std::nothrow) btCollisionDispatcher(mPhysicsWorld.config);
+    if (!mPhysicsWorld.dispatcher) return false;
+    
+    mPhysicsWorld.broadphase = new (std::nothrow) btDbvtBroadphase{};
+    if (!mPhysicsWorld.broadphase) return false;
+
     mPhysicsWorld.solver = new btSequentialImpulseConstraintSolver();
+    if (!mPhysicsWorld.solver) return false;
 
     mPhysicsWorld.world = new btDiscreteDynamicsWorld{mPhysicsWorld.dispatcher, mPhysicsWorld.broadphase, mPhysicsWorld.solver, mPhysicsWorld.config};
+    if (!mPhysicsWorld.world) return false;
+
+    mPhysicsWorld.world->setGravity({0.0f, -9.8f, 0.0f});
+
+    return true;
 }
 
-void Game::loadMaterials()
+bool Game::loadMaterials()
 {
     std::cout << "Game: Loading Materials...\n";
-    pMaterialRegistry = new UlikoMaterialRegistry();
+    pMaterialRegistry = new (std::nothrow) UlikoMaterialRegistry();
+
+    bool success = pMaterialRegistry != nullptr;
+    return success;
 }
 
-void Game::loadInputs()
+bool Game::loadInputs()
 {
     std::cout << "Game: Loading inputs...\n";
-    pInputManager = new InputManager(pWindow);
+    pInputManager = new (std::nothrow) InputManager(pWindow);
+
+    bool success = pInputManager != nullptr;
+    return success;
 }
+
+bool Game::loadShaders()
+{
+    std::cout << "Game: Loading Shaders...\n";
+    pDefaultShader = new (std::nothrow) Shader("assets/shaders/main.vert", "assets/shaders/main.frag");
+    pUntexturedShader = new (std::nothrow) Shader("assets/shaders/untextured.vert", "assets/shaders/untextured.frag");
+
+    bool success = pDefaultShader != nullptr;
+    return success;
+}
+
+bool Game::loadFloor()
+{
+    std::cout << "Game: Loading floor...\n";
+
+    mPhysicsWorld.world->addRigidBody(&mFloorBody);
+
+    std::vector<GLfloat> floorVertices =
+    {
+        -100.0f, 0.0f, -100.0f, 0.0f, 1.0f, 0.0f,
+        100.0f, 0.0f, -100.0f, 0.0f, 1.0f, 0.0f,
+        -100.0f, 0.0f, 100.0f, 0.0f, 1.0f, 0.0f,
+        100.0f, 0.0f, 100.0f, 0.0f, 1.0f, 0.0f
+    };
+
+    std::vector<GLuint> floorIndices =
+    {
+        0, 1, 2,
+        2, 1, 3
+    };
+
+    VAO floorVao;
+    floorVao.bind();
+
+    VBO floorVbo{floorVertices};
+    floorVbo.bind();
+
+    EBO floorEbo{floorIndices};
+    floorEbo.bind();
+
+    floorVao.defineAttribute(0, 3, GL_FLOAT, 6 * sizeof(GLfloat), reinterpret_cast<void*>(0));
+    floorVao.defineAttribute(1, 3, GL_FLOAT, 6 * sizeof(GLfloat), reinterpret_cast<void*>(3 * sizeof(GLfloat)));
+
+    pFloorMesh = new (std::nothrow) Mesh(std::move(floorVao), std::move(floorVbo), std::move(floorEbo), floorIndices.size());
+    return pFloorMesh;
+};
+
+void Game::drawFloor()
+{
+    pUntexturedShader->use();
+    pUntexturedShader->setMat4("uModel", glm::mat4{1.0f});
+    pUntexturedShader->setMat4("uCamera", mPlayer.getCamera().getMatrix());
+    pUntexturedShader->setVec3("uViewerPos", mPlayer.getCamera().position);
+    pUntexturedShader->setVec3("uColor", {0.0f, 0.7f, 0.2f});
+
+    pUntexturedShader->setFloat("uMaterial.specularIntensity", 32);
+    pUntexturedShader->setFloat("uMaterial.shininess", 32);
+    
+    pUntexturedShader->setVec3("uAmbientColor", mScene.ambientColor);
+    pUntexturedShader->setFloat("uAmbientIntensity", mScene.ambientIntensity);
+
+    pUntexturedShader->setVec3("uDirectionalLight.direction", mScene.directionalLights[0].direction);
+    pUntexturedShader->setVec3("uDirectionalLight.color", mScene.directionalLights[0].color);
+    pUntexturedShader->setFloat("uDirectionalLight.intensity", mScene.directionalLights[0].intensity);
+
+    pUntexturedShader->setVec3("uPointLight.position", mScene.pointLights[0].position);
+    pUntexturedShader->setVec3("uPointLight.color", mScene.pointLights[0].color);
+    pUntexturedShader->setFloat("uPointLight.intensity", mScene.pointLights[0].intensity);
+
+    pUntexturedShader->setFloat("uPointLight.constant", mScene.pointLights[0].constant);
+    pUntexturedShader->setFloat("uPointLight.linear", mScene.pointLights[0].linear);
+    pUntexturedShader->setFloat("uPointLight.quadratic", mScene.pointLights[0].quadratic);
+    pFloorMesh->draw();
+};
 
 void Game::draw()
 {
+    drawFloor();
+
     for (GameObject& object : mObjects)
     {
         object.draw(mScene, mPlayer.getCamera());
@@ -179,14 +287,22 @@ void Game::update(float dt)
 
 void Game::run()
 {
-    loadWindow();
-    loadOpenGL();
-    configurePhysics();
-    loadMaterials();
-    loadInputs();
-    loadGeneralDependencies();
+    if (!loadWindow()) return;
+    if (!loadOpenGL()) return;
+    if (!configurePhysics()) return;
+    if (!loadMaterials()) return;
+    if (!loadInputs()) return;
+    if (!loadGeneralDependencies()) return;
+    if (!loadShaders()) return;
+    if (!loadFloor()) return;
 
     float lastFrameTime = glfwGetTime();
+
+    mScene.directionalLights.emplace_back();
+    mScene.pointLights.emplace_back();
+
+    mPlayer.setup(*mPhysicsWorld.world);
+    mPlayer.setPosition({0.0f, 50.0f, 0.0f});
 
     while (!glfwWindowShouldClose(pWindow))
     {

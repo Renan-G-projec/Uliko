@@ -4,6 +4,7 @@
 #include "BulletCollision/BroadphaseCollision/btDbvtBroadphase.h"
 #include "BulletCollision/CollisionDispatch/btCollisionConfiguration.h"
 #include "BulletCollision/CollisionDispatch/btCollisionDispatcher.h"
+#include "BulletCollision/CollisionShapes/btStaticPlaneShape.h"
 #include "BulletDynamics/ConstraintSolver/btSequentialImpulseConstraintSolver.h"
 #include "BulletDynamics/Dynamics/btDiscreteDynamicsWorld.h"
 #include "game_object.hpp"
@@ -20,12 +21,12 @@
 
 struct PhysicsWorld 
 {
-    btCollisionConfiguration* config;
-    btCollisionDispatcher* dispatcher;
-    btDbvtBroadphase* broadphase;
-    btSequentialImpulseConstraintSolver* solver;
+    btCollisionConfiguration* config {nullptr};
+    btCollisionDispatcher* dispatcher {nullptr};
+    btDbvtBroadphase* broadphase {nullptr};
+    btSequentialImpulseConstraintSolver* solver {nullptr};
 
-    btDiscreteDynamicsWorld* world;
+    btDiscreteDynamicsWorld* world {nullptr};
 };
 
 class Game
@@ -38,14 +39,16 @@ public:
     void run();
 
 private:
-    void loadWindow();
-    void loadOpenGL();
-    void configurePhysics();
-    void loadMaterials();
-    void loadInputs();
-    void loadGeneralDependencies();
-    void loadShaders();
-    void loadScreenRect();
+    bool loadWindow();
+    bool loadOpenGL();
+    bool configurePhysics();
+    bool loadMaterials();
+    bool loadInputs();
+    bool loadGeneralDependencies();
+    bool loadShaders();
+    bool loadFloor();
+
+    void drawFloor();
 
     void update(float dt);
     void draw();
@@ -55,13 +58,20 @@ private:
     PhysicsWorld mPhysicsWorld;
 
     glm::ivec2 mScreensize;
-    Mesh* pScreenMesh;
-    Shader* pScreenShader;
+    Mesh* pScreenMesh {nullptr};
+    Shader* pScreenShader {nullptr};
+
+    Mesh* pFloorMesh {nullptr};
+    btStaticPlaneShape mFloorShape{{0.0f, 1.0f, 0.0f}, 0.0f};
+    btRigidBody mFloorBody {0.0f, nullptr, &mFloorShape};
 
     // Ok so it needs to be a pointer because c++ doesnt let we instantiate those after the constructor and opengl is onlu loaded later
-    UlikoMaterialRegistry* pMaterialRegistry;
-    InputManager* pInputManager;
-    BloomDrawer* pBloomDrawer;
+    UlikoMaterialRegistry* pMaterialRegistry {nullptr};
+    InputManager* pInputManager {nullptr};
+    BloomDrawer* pBloomDrawer {nullptr};
+
+    Shader* pDefaultShader {nullptr};
+    Shader* pUntexturedShader {nullptr};
 
     Scene mScene;
 

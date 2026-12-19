@@ -1,10 +1,14 @@
 // Ad Maiorem Dei Gloriam!
 #include "player.hpp"
+#include "BulletDynamics/Dynamics/btRigidBody.h"
+#include "LinearMath/btTransform.h"
+#include "LinearMath/btVector3.h"
 
 
 void Player::setup(btDiscreteDynamicsWorld& physicsWorld)
 {
     physicsWorld.addRigidBody(&mPhysicsBody.body);
+    mPhysicsBody.body.setAngularFactor({0.0f, 0.0f, 0.0f});
 }
 
 void Player::update(float dt, InputManager& inputManager, btDiscreteDynamicsWorld& physicsWorld)
@@ -16,8 +20,15 @@ void Player::update(float dt, InputManager& inputManager, btDiscreteDynamicsWorl
     }
     else
     {
-        mVelocity.y += physicsWorld.getGravity().y();
+        mVelocity.y += physicsWorld.getGravity().y() * dt;
     }
+
+    btTransform trans;
+    mPhysicsBody.motionState.getWorldTransform(trans); // ou getWorldTransform()
+    trans.setOrigin(trans.getOrigin() + btVector3{mVelocity.x * dt, mVelocity.y * dt, mVelocity.z * dt});
+    mPhysicsBody.motionState.setWorldTransform(trans);
+    mPhysicsBody.body.setWorldTransform(trans);
+    syncWithPhysics();
 }
 
 void Player::calculateOnGround(btDiscreteDynamicsWorld &physicsWorld)
@@ -53,4 +64,20 @@ void Player::calculateOnGround(btDiscreteDynamicsWorld &physicsWorld)
             }
         }
     }
+}
+
+void Player::syncWithPhysics()
+{
+    btVector3 physicsPosition = mPhysicsBody.body.getWorldTransform().getOrigin();
+    setPosition({physicsPosition.x(), physicsPosition.y(), physicsPosition.z()});
+}
+
+void Player::setPosition(glm::vec3 position)
+{
+    mPosition = position;
+    mCamera.position = position;
+
+    btTransform physicsTransform = mPhysicsBody.body.getWorldTransform();
+    physicsTransform.setOrigin({position.x, position.y, position.z});
+    mPhysicsBody.body.setWorldTransform(physicsTransform);
 }
