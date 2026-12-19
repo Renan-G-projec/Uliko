@@ -23,11 +23,8 @@ void Player::update(float dt, InputManager& inputManager, btDiscreteDynamicsWorl
         mVelocity.y += physicsWorld.getGravity().y() * dt;
     }
 
-    btTransform trans;
-    mPhysicsBody.motionState.getWorldTransform(trans); // ou getWorldTransform()
-    trans.setOrigin(trans.getOrigin() + btVector3{mVelocity.x * dt, mVelocity.y * dt, mVelocity.z * dt});
-    mPhysicsBody.motionState.setWorldTransform(trans);
-    mPhysicsBody.body.setWorldTransform(trans);
+
+    mPhysicsBody.body.setLinearVelocity({mVelocity.x, mVelocity.y, mVelocity.z});
     syncWithPhysics();
 }
 
