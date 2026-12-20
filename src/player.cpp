@@ -1,15 +1,17 @@
 // Ad Maiorem Dei Gloriam!
 #include "player.hpp"
+#include "BulletCollision/CollisionDispatch/btCollisionObject.h"
 #include "BulletDynamics/Dynamics/btRigidBody.h"
 #include "LinearMath/btTransform.h"
 #include "LinearMath/btVector3.h"
-#include <iostream>
+#include "input_manager.hpp"
 
 
 void Player::setup(btDiscreteDynamicsWorld& physicsWorld)
 {
     physicsWorld.addRigidBody(&mPhysicsBody.body);
     mPhysicsBody.body.setAngularFactor({0.0f, 0.0f, 0.0f});
+    mPhysicsBody.body.setActivationState(DISABLE_DEACTIVATION);
 }
 
 void Player::update(float dt, InputManager& inputManager, btDiscreteDynamicsWorld& physicsWorld)
@@ -26,6 +28,8 @@ void Player::update(float dt, InputManager& inputManager, btDiscreteDynamicsWorl
     {
         mVelocity.y += physicsWorld.getGravity().y() * dt;
     }
+
+    updateCamera(inputManager);
 
     glm::vec3 orientation = mCamera.getOrientation();
     orientation.y = 0.0f;
@@ -75,6 +79,17 @@ void Player::calculateOnGround(btDiscreteDynamicsWorld &physicsWorld)
             }
         }
     }
+}
+void Player::updateCamera(InputManager& inputManager)
+{
+    glm::vec2 mouseDelta = inputManager.getMouseDelta();
+
+    mCamera.yaw += mouseDelta.x * mSensitivity;
+    mCamera.pitch -= mouseDelta.y * mSensitivity;
+
+    if (mCamera.pitch > 89.0f) mCamera.pitch = 89.0f;
+    else if (mCamera.pitch < -89.0f) mCamera.pitch = -89.0f;
+
 }
 
 void Player::syncWithPhysics()

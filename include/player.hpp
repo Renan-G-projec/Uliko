@@ -29,6 +29,7 @@ private:
     glm::vec3 mPosition {0.0f, 0.0f, 0.0f};
     glm::vec3 mVelocity {0.0f, 0.0f, 0.0f};
     float mSpeed = 10.0f;
+    float mSensitivity = 0.5f;
     bool mIsOnGround = false;
 
     struct Body
@@ -41,5 +42,6 @@ private:
 
     void calculateOnGround(btDiscreteDynamicsWorld& physicsWorld);
     void syncWithPhysics();
+    void updateCamera(InputManager& inputManager);
 
 };

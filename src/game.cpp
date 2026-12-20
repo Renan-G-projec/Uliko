@@ -7,7 +7,9 @@
 #include "GLFW/glfw3.h"
 #include "bloom_drawer.hpp"
 #include "game_object.hpp"
+#include <glm/glm.hpp>
 #include "input_manager.hpp"
+#include "material.hpp"
 #include "uliko_material.hpp"
 #include "uliko_object.hpp"
 #include <iostream>
@@ -29,9 +31,9 @@ Game::~Game()
 
     std::cout << "Game: Unloading general dependencies...\n";
     delete pBloomDrawer;
-    delete pScreenShader;
     delete pScreenMesh;
 
+    delete pScreenShader;
     std::cout << "Game: Deleting Inputs...\n";
     delete pInputManager;
 
@@ -240,6 +242,8 @@ void Game::drawFloor()
 
 void Game::draw()
 {
+    glClearColor(0.4f, 0.85f, 0.5f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     drawFloor();
 
     for (GameObject& object : mObjects)
@@ -299,10 +303,13 @@ void Game::run()
     float lastFrameTime = glfwGetTime();
 
     mScene.directionalLights.emplace_back();
+    mScene.directionalLights[0].direction = glm::normalize(glm::vec3{1.0f, 1.0f, 1.0f});
     mScene.pointLights.emplace_back();
 
     mPlayer.setup(*mPhysicsWorld.world);
     mPlayer.setPosition({0.0f, 50.0f, 0.0f});
+
+    pInputManager->lockMouse();
 
     while (!glfwWindowShouldClose(pWindow))
     {
