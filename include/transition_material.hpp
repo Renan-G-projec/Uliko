@@ -7,8 +7,8 @@
 class TransitionRenderMaterial : public RenderMaterial
 {
 public:
-    TransitionRenderMaterial(const RenderMaterial& materialToChange, Shader* transitionShader, const glm::vec3& direction)
-        : RenderMaterial(materialToChange), mDirection{direction}, pNewMaterial{nullptr}, pTransitionShader{transitionShader}
+    TransitionRenderMaterial(const RenderMaterial& initialMaterial, Shader* transitionShader, const glm::vec3& direction)
+        : RenderMaterial(initialMaterial), mDirection{direction}, pNewMaterial{nullptr}, pTransitionShader{transitionShader}
     {};
 
     virtual void use(const Scene& scene) override;

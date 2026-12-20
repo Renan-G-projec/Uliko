@@ -10,6 +10,7 @@
 #include "raycast.hpp"
 #include "uliko_material.hpp"
 #include "uliko_object.hpp"
+#include <iostream>
 
 
 void Player::setup(btDiscreteDynamicsWorld& physicsWorld)

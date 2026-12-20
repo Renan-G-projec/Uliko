@@ -20,7 +20,7 @@ void UlikoObject::draw(const Scene& scene, const PerspectiveCamera& camera, Shad
 
 void UlikoObject::postDraw(const Scene &scene, const PerspectiveCamera &camera)
 {
-    if (pBorderShader && mShallDrawBorder)
+    if (pBorderShader && mShallDrawBorder && !mMaterial.isTransitioning())
     {
         glDepthMask(GL_FALSE);
         glCullFace(GL_FRONT);

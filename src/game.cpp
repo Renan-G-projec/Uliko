@@ -11,6 +11,7 @@
 #include "input_manager.hpp"
 #include "material.hpp"
 #include "object_registry.hpp"
+#include "transition_material.hpp"
 #include "uliko_material.hpp"
 #include "uliko_object.hpp"
 #include <iostream>
@@ -169,8 +170,15 @@ bool Game::loadShaders()
 
     mShaderManager.loadShader("default", "assets/shaders/main.vert", "assets/shaders/main.frag");
     mShaderManager.loadShader("untextured", "assets/shaders/untextured.vert", "assets/shaders/untextured.frag");
+    mShaderManager.loadShader("border", "assets/shaders/border.vert", "assets/shaders/border.frag");
+    mShaderManager.loadShader("transition", "assets/shaders/main.vert", "assets/shaders/transition.frag");
 
-    bool success = mShaderManager.getShader("default") && mShaderManager.getShader("untextured");
+    bool success = 
+        mShaderManager.getShader("default") && 
+        mShaderManager.getShader("untextured") && 
+        mShaderManager.getShader("border") &&
+        mShaderManager.getShader("transition");
+
     return success;
 }
 
@@ -241,14 +249,23 @@ void Game::drawFloor()
 
 bool Game::loadObjects()
 {
+    std::cout << "Game: Loading Objects...\n";
     pObjectRegistry = new (std::nothrow) ObjectRegistry{};
 
+    TransitionRenderMaterial material{pMaterialRegistry->getData(UlikoMaterial::UNMATERIAL).renderMaterial, mShaderManager.getShader("transition"), {0.0f, 1.0f, 0.0f}};
+    UlikoObject *newObj = &mUlikoObjects.emplace_back(glm::vec3{10.0f, 10.0f, 10.0f}, glm::vec3{1.0f, 1.0f, 1.0f}, glm::vec3{0.0f, 0.0f, 0.0f}, mShaderManager.getShader("border"), 0.5f, &mBoxShape, &mModelManager.getModel("assets/models/box.fbx"), material);
+    pObjectRegistry->registerObject(newObj);
+
+    newObj->setMaterial(UlikoMaterial::WOOD, *pMaterialRegistry);
+    
+    mPhysicsWorld.world->addRigidBody(newObj->getBody());
+    
     return pObjectRegistry != nullptr;
 }
 
 void Game::draw()
 {
-    glClearColor(0.4f, 0.85f, 0.5f, 1.0f);
+    glClearColor(0.4f, 0.5f, 0.85f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     drawFloor();
 

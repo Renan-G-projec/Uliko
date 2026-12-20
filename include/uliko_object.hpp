@@ -29,7 +29,7 @@ private:
     bool mShallDrawBorder {false};
     UlikoMaterial mUlikoMaterial = UlikoMaterial::UNMATERIAL;
 
-    float mBaseMass;
+    float mBaseMass = 0.0f;
 
     Shader* pBorderShader {nullptr};
 };

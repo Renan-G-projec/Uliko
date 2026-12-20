@@ -4,6 +4,7 @@
 #include "BulletCollision/BroadphaseCollision/btDbvtBroadphase.h"
 #include "BulletCollision/CollisionDispatch/btCollisionConfiguration.h"
 #include "BulletCollision/CollisionDispatch/btCollisionDispatcher.h"
+#include "BulletCollision/CollisionShapes/btBoxShape.h"
 #include "BulletCollision/CollisionShapes/btStaticPlaneShape.h"
 #include "BulletDynamics/ConstraintSolver/btSequentialImpulseConstraintSolver.h"
 #include "BulletDynamics/Dynamics/btDiscreteDynamicsWorld.h"
@@ -78,6 +79,7 @@ private:
     ModelManager mModelManager;
 
     Scene mScene;
+    btBoxShape mBoxShape{{0.5f, 0.5f, 0.5f}};
 
     std::vector<GameObject> mObjects;
     std::vector<UlikoObject> mUlikoObjects;
