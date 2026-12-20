@@ -1,6 +1,7 @@
 // Ad Maiorem Dei Gloriam!
 #pragma once
 
+#include <glad/gl.h>
 #include <glm/vec3.hpp>
 
 #include <BulletDynamics/Dynamics/btRigidBody.h>
@@ -9,6 +10,8 @@
 #include "LinearMath/btDefaultMotionState.h"
 #include "input_manager.hpp"
 #include "camera.hpp"
+#include "object_registry.hpp"
+#include "uliko_material.hpp"
 
 class Player
 {
@@ -18,7 +21,7 @@ public:
 
     void setup(btDiscreteDynamicsWorld& physicsWorld);
 
-    void update(float dt, InputManager& inputManager, btDiscreteDynamicsWorld& physicsWorld);
+    void update(float dt, InputManager& inputManager, btDiscreteDynamicsWorld& physicsWorld, ObjectRegistry& objectRegistry, UlikoMaterialRegistry& ulikoMaterialRegistry);
     // The player doesnt need to be drawn yet
     
     PerspectiveCamera& getCamera() { return mCamera; }
@@ -28,10 +31,13 @@ private:
     PerspectiveCamera mCamera{};
     glm::vec3 mPosition {0.0f, 0.0f, 0.0f};
     glm::vec3 mVelocity {0.0f, 0.0f, 0.0f};
+    float mMaterialGrabRange = 10.0f;
     float mJumpForce = 5.0f;
     float mSpeed = 10.0f;
     float mSensitivity = 0.5f;
     bool mIsOnGround = false;
+
+    UlikoMaterial mHoldingMaterial = UlikoMaterial::UNMATERIAL;
 
     struct Body
     {

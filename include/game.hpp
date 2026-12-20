@@ -8,6 +8,7 @@
 #include "BulletDynamics/ConstraintSolver/btSequentialImpulseConstraintSolver.h"
 #include "BulletDynamics/Dynamics/btDiscreteDynamicsWorld.h"
 #include "game_object.hpp"
+#include "object_registry.hpp"
 #include "player.hpp"
 #include "uliko_object.hpp"
 #include "scene.hpp"
@@ -47,6 +48,7 @@ private:
     bool loadGeneralDependencies();
     bool loadShaders();
     bool loadFloor();
+    bool loadObjects();
 
     void drawFloor();
 
@@ -67,6 +69,7 @@ private:
 
     // Ok so it needs to be a pointer because c++ doesnt let we instantiate those after the constructor and opengl is onlu loaded later
     UlikoMaterialRegistry* pMaterialRegistry {nullptr};
+    ObjectRegistry* pObjectRegistry {nullptr};
     InputManager* pInputManager {nullptr};
     BloomDrawer* pBloomDrawer {nullptr};
 

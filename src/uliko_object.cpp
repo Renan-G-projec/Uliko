@@ -2,6 +2,7 @@
 #include "uliko_object.hpp"
 #include "LinearMath/btVector3.h"
 #include "material.hpp"
+#include "uliko_material.hpp"
 #include <glm/gtc/matrix_transform.hpp>
 
 void UlikoObject::update(float dt)
@@ -51,3 +52,10 @@ void UlikoObject::onLookRaycast()
     mShallDrawBorder = true;
 }
 
+void UlikoObject::setMaterial(const UlikoMaterial material, UlikoMaterialRegistry& registry)
+{
+    mUlikoMaterial = material;
+    mMaterial.transitionTo(&registry.getData(material).renderMaterial, 0.5);
+
+    mBody.setMassProps(mBaseMass, {0.0f, 0.0f, 0.0f});
+}

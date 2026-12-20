@@ -6,7 +6,10 @@
 #include "LinearMath/btTransform.h"
 #include "LinearMath/btVector3.h"
 #include "input_manager.hpp"
-#include <iostream>
+#include "object_registry.hpp"
+#include "raycast.hpp"
+#include "uliko_material.hpp"
+#include "uliko_object.hpp"
 
 
 void Player::setup(btDiscreteDynamicsWorld& physicsWorld)
@@ -17,7 +20,7 @@ void Player::setup(btDiscreteDynamicsWorld& physicsWorld)
     mPhysicsBody.body.setFriction(0.0f);
 }
 
-void Player::update(float dt, InputManager& inputManager, btDiscreteDynamicsWorld& physicsWorld)
+void Player::update(float dt, InputManager& inputManager, btDiscreteDynamicsWorld& physicsWorld, ObjectRegistry& objectRegistry, UlikoMaterialRegistry& ulikoMaterialRegistry)
 {
     mVelocity.x = 0.0f;
     mVelocity.z = 0.0f;
@@ -53,14 +56,27 @@ void Player::update(float dt, InputManager& inputManager, btDiscreteDynamicsWorl
     if (inputManager.isKeyDown(GLFW_KEY_D)) mVelocity += right * mSpeed;
     if (inputManager.isKeyDown(GLFW_KEY_A)) mVelocity -= right * mSpeed;
 
-    static int counter = 0;
-    counter++;
-    std::cout << "Frame (" << counter << ") = Velocity.y: " << mVelocity.y << '\n';
     mPhysicsBody.body.setLinearVelocity({mVelocity.x, mVelocity.y, mVelocity.z});
 
-    
-
     syncWithPhysics();
+    Raycast ray{mCamera.position, mCamera.getOrientation(), mMaterialGrabRange, objectRegistry, physicsWorld};
+    if (ray.collided())
+    {
+        UlikoObject* object = ray.getUlikoObject();
+        if (object && inputManager.isKeyPressed(GLFW_KEY_ENTER))
+        {
+            if (mHoldingMaterial == UlikoMaterial::UNMATERIAL && object->getMaterial() != UlikoMaterial::UNMATERIAL)
+            {
+                mHoldingMaterial = object->getMaterial();
+                object->setMaterial(UlikoMaterial::UNMATERIAL, ulikoMaterialRegistry);
+            }
+            else if (mHoldingMaterial != UlikoMaterial::UNMATERIAL && object->getMaterial() == UlikoMaterial::UNMATERIAL)
+            {
+                object->setMaterial(mHoldingMaterial, ulikoMaterialRegistry);
+                mHoldingMaterial = UlikoMaterial::UNMATERIAL;
+            }
+        }
+    }
 }
 
 void Player::calculateOnGround(btDiscreteDynamicsWorld &physicsWorld)

@@ -10,6 +10,8 @@
 #include <glm/glm.hpp>
 #include "input_manager.hpp"
 #include "material.hpp"
+#include "model_loader.hpp"
+#include "object_registry.hpp"
 #include "uliko_material.hpp"
 #include "uliko_object.hpp"
 #include <iostream>
@@ -241,6 +243,13 @@ void Game::drawFloor()
     pFloorMesh->draw();
 };
 
+bool Game::loadObjects()
+{
+    pObjectRegistry = new (std::nothrow) ObjectRegistry{};
+
+    return pObjectRegistry != nullptr;
+}
+
 void Game::draw()
 {
     glClearColor(0.4f, 0.85f, 0.5f, 1.0f);
@@ -276,7 +285,7 @@ void Game::update(float dt)
     pInputManager->update();
     mPhysicsWorld.world->stepSimulation(dt);
 
-    mPlayer.update(dt, *pInputManager, *mPhysicsWorld.world);
+    mPlayer.update(dt, *pInputManager, *mPhysicsWorld.world, *pObjectRegistry, *pMaterialRegistry);
 
     for (GameObject& object : mObjects)
     {
@@ -300,6 +309,7 @@ void Game::run()
     if (!loadGeneralDependencies()) return;
     if (!loadShaders()) return;
     if (!loadFloor()) return;
+    if (!loadObjects()) return;
 
     float lastFrameTime = glfwGetTime();
 
