@@ -10,7 +10,6 @@
 #include <glm/glm.hpp>
 #include "input_manager.hpp"
 #include "material.hpp"
-#include "model_loader.hpp"
 #include "object_registry.hpp"
 #include "uliko_material.hpp"
 #include "uliko_object.hpp"
@@ -27,15 +26,10 @@ Game::~Game()
     std::cout << "Game: Unloading floor...\n";
     delete pFloorMesh;
 
-    std::cout << "Game: Unloading Shaders...\n";
-    delete pUntexturedShader;
-    delete pDefaultShader;
-
     std::cout << "Game: Unloading general dependencies...\n";
     delete pBloomDrawer;
     delete pScreenMesh;
 
-    delete pScreenShader;
     std::cout << "Game: Deleting Inputs...\n";
     delete pInputManager;
 
@@ -117,11 +111,11 @@ bool Game::loadGeneralDependencies()
 
     pScreenMesh = new (std::nothrow) Mesh(std::move(screenVao), std::move(screenVbo), std::move(screenEbo), screenIndices.size());
 
-    pScreenShader = new (std::nothrow) Shader("assets/shaders/screen.vert", "assets/shaders/screen.frag");
+    mShaderManager.loadShader("screen_shader", "assets/shaders/screen.vert", "assets/shaders/screen.frag");
 
-    pBloomDrawer = new (std::nothrow) BloomDrawer(mScreensize, *pScreenMesh, pScreenShader, "assets/shaders/blur_mask.vert", "assets/shaders/blur_mask.frag", "assets/shaders/screen.vert", "assets/shaders/blur.frag");
+    pBloomDrawer = new (std::nothrow) BloomDrawer(mScreensize, *pScreenMesh, mShaderManager.getShader("screen_shader"), "assets/shaders/blur_mask.vert", "assets/shaders/blur_mask.frag", "assets/shaders/screen.vert", "assets/shaders/blur.frag");
 
-    bool success = (pScreenMesh && pScreenShader && pBloomDrawer);
+    bool success = (pScreenMesh && pBloomDrawer);
     return success;
 }
 
@@ -172,10 +166,11 @@ bool Game::loadInputs()
 bool Game::loadShaders()
 {
     std::cout << "Game: Loading Shaders...\n";
-    pDefaultShader = new (std::nothrow) Shader("assets/shaders/main.vert", "assets/shaders/main.frag");
-    pUntexturedShader = new (std::nothrow) Shader("assets/shaders/untextured.vert", "assets/shaders/untextured.frag");
 
-    bool success = pDefaultShader != nullptr;
+    mShaderManager.loadShader("default", "assets/shaders/main.vert", "assets/shaders/main.frag");
+    mShaderManager.loadShader("untextured", "assets/shaders/untextured.vert", "assets/shaders/untextured.frag");
+
+    bool success = mShaderManager.getShader("default") && mShaderManager.getShader("untextured");
     return success;
 }
 
@@ -217,6 +212,7 @@ bool Game::loadFloor()
 
 void Game::drawFloor()
 {
+    Shader* pUntexturedShader = mShaderManager.getShader("untextured");
     pUntexturedShader->use();
     pUntexturedShader->setMat4("uModel", glm::mat4{1.0f});
     pUntexturedShader->setMat4("uCamera", mPlayer.getCamera().getMatrix());

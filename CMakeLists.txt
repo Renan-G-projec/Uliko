@@ -66,6 +66,7 @@ target_sources(Uliko PRIVATE
     src/uliko_material.cpp
     src/player.cpp
     src/model_manager.cpp
+    src/shader_manager.cpp
 
     external/stb/stb_image.cpp
     external/glad/src/gl.c

@@ -11,6 +11,7 @@
 #include "model_manager.hpp"
 #include "object_registry.hpp"
 #include "player.hpp"
+#include "shader_manager.hpp"
 #include "uliko_object.hpp"
 #include "scene.hpp"
 #include "bloom_drawer.hpp"
@@ -62,7 +63,6 @@ private:
 
     glm::ivec2 mScreensize;
     Mesh* pScreenMesh {nullptr};
-    Shader* pScreenShader {nullptr};
 
     Mesh* pFloorMesh {nullptr};
     btStaticPlaneShape mFloorShape{{0.0f, 1.0f, 0.0f}, 0.0f};
@@ -74,10 +74,8 @@ private:
     InputManager* pInputManager {nullptr};
     BloomDrawer* pBloomDrawer {nullptr};
 
+    ShaderManager mShaderManager;
     ModelManager mModelManager;
-
-    Shader* pDefaultShader {nullptr};
-    Shader* pUntexturedShader {nullptr};
 
     Scene mScene;
 

@@ -7,6 +7,7 @@
 class ModelManager
 {
 public:
+    ModelManager() = default;
     ModelManager(const ModelManager& other) = delete;
     
     Model& getModel(const char* path) noexcept;
