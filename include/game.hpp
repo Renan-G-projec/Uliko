@@ -8,6 +8,7 @@
 #include "BulletDynamics/ConstraintSolver/btSequentialImpulseConstraintSolver.h"
 #include "BulletDynamics/Dynamics/btDiscreteDynamicsWorld.h"
 #include "game_object.hpp"
+#include "model_manager.hpp"
 #include "object_registry.hpp"
 #include "player.hpp"
 #include "uliko_object.hpp"
@@ -72,6 +73,8 @@ private:
     ObjectRegistry* pObjectRegistry {nullptr};
     InputManager* pInputManager {nullptr};
     BloomDrawer* pBloomDrawer {nullptr};
+
+    ModelManager mModelManager;
 
     Shader* pDefaultShader {nullptr};
     Shader* pUntexturedShader {nullptr};
