@@ -68,6 +68,7 @@ bool Game::loadWindow()
         std::cerr << "Error: Could not initialize window\n";
         return false;
     }
+    glfwSwapInterval(true);
 
     pWindow = window;
     return true;

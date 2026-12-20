@@ -2,9 +2,11 @@
 #include "player.hpp"
 #include "BulletCollision/CollisionDispatch/btCollisionObject.h"
 #include "BulletDynamics/Dynamics/btRigidBody.h"
+#include "GLFW/glfw3.h"
 #include "LinearMath/btTransform.h"
 #include "LinearMath/btVector3.h"
 #include "input_manager.hpp"
+#include <iostream>
 
 
 void Player::setup(btDiscreteDynamicsWorld& physicsWorld)
@@ -12,6 +14,7 @@ void Player::setup(btDiscreteDynamicsWorld& physicsWorld)
     physicsWorld.addRigidBody(&mPhysicsBody.body);
     mPhysicsBody.body.setAngularFactor({0.0f, 0.0f, 0.0f});
     mPhysicsBody.body.setActivationState(DISABLE_DEACTIVATION);
+    mPhysicsBody.body.setFriction(0.0f);
 }
 
 void Player::update(float dt, InputManager& inputManager, btDiscreteDynamicsWorld& physicsWorld)
@@ -22,7 +25,15 @@ void Player::update(float dt, InputManager& inputManager, btDiscreteDynamicsWorl
     calculateOnGround(physicsWorld);
     if (mIsOnGround)
     {
-        mVelocity.y = 0.0f;
+        if (inputManager.isKeyPressed(GLFW_KEY_SPACE))
+        {
+            mVelocity.y = mJumpForce;
+            mIsOnGround = false;
+        }
+        else if (mVelocity.y < 0.0f)
+        {
+            mVelocity.y = 0.0f;
+        }
     }
     else
     {
@@ -42,12 +53,20 @@ void Player::update(float dt, InputManager& inputManager, btDiscreteDynamicsWorl
     if (inputManager.isKeyDown(GLFW_KEY_D)) mVelocity += right * mSpeed;
     if (inputManager.isKeyDown(GLFW_KEY_A)) mVelocity -= right * mSpeed;
 
+    static int counter = 0;
+    counter++;
+    std::cout << "Frame (" << counter << ") = Velocity.y: " << mVelocity.y << '\n';
     mPhysicsBody.body.setLinearVelocity({mVelocity.x, mVelocity.y, mVelocity.z});
+
+    
+
     syncWithPhysics();
 }
 
 void Player::calculateOnGround(btDiscreteDynamicsWorld &physicsWorld)
 {
+    mIsOnGround = false;
+
     int numManifolds = physicsWorld.getDispatcher()->getNumManifolds();
     for (int i = 0; i < numManifolds; i++)
     {
@@ -60,7 +79,7 @@ void Player::calculateOnGround(btDiscreteDynamicsWorld &physicsWorld)
             for (int j = 0; j < numContacts; j++)
             {
                 btManifoldPoint& pt = contactManifold->getContactPoint(j);
-                if (pt.getDistance() < 0.f)
+                if (pt.getDistance() < 0.05f)
                 {
 
                     glm::vec3 normal{pt.m_normalWorldOnB.x(), pt.m_normalWorldOnB.y(), pt.m_normalWorldOnB.z()};
@@ -70,10 +89,7 @@ void Player::calculateOnGround(btDiscreteDynamicsWorld &physicsWorld)
                     if (glm::dot({0.0f, 1.0f, 0.0f}, normal) > 0.5f) 
                     {
                         mIsOnGround = true;
-                    }
-                    else
-                    {
-                        mIsOnGround = false;
+                        return;
                     }
                 }
             }

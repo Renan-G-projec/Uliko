@@ -28,6 +28,7 @@ private:
     PerspectiveCamera mCamera{};
     glm::vec3 mPosition {0.0f, 0.0f, 0.0f};
     glm::vec3 mVelocity {0.0f, 0.0f, 0.0f};
+    float mJumpForce = 5.0f;
     float mSpeed = 10.0f;
     float mSensitivity = 0.5f;
     bool mIsOnGround = false;
