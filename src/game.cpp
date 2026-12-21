@@ -253,7 +253,11 @@ bool Game::loadObjects()
     pObjectRegistry = new (std::nothrow) ObjectRegistry{};
 
     TransitionRenderMaterial material{pMaterialRegistry->getData(UlikoMaterial::UNMATERIAL).renderMaterial, mShaderManager.getShader("transition"), {0.0f, 1.0f, 0.0f}};
-    UlikoObject *newObj = &mUlikoObjects.emplace_back(glm::vec3{10.0f, 10.0f, 10.0f}, glm::vec3{1.0f, 1.0f, 1.0f}, glm::vec3{0.0f, 0.0f, 0.0f}, mShaderManager.getShader("border"), 0.5f, &mBoxShape, &mModelManager.getModel("assets/models/box.fbx"), material);
+    Model& boxModel = mModelManager.getModel("assets/models/box.fbx");
+    UlikoObject *newObj = &mUlikoObjects.emplace_back(glm::vec3{10.0f, 10.0f, 10.0f}, glm::vec3{1.0f, 1.0f, 1.0f}, glm::vec3{0.0f, 0.0f, 0.0f}, mShaderManager.getShader("border"), 0.5f, &mBoxShape, &boxModel, material);
+
+    glm::vec3 boxSize = boxModel.maxBoundaries - boxModel.minBoundaries;
+    mBoxShape.setImplicitShapeDimensions({boxSize.x, boxSize.y, boxSize.z});
     pObjectRegistry->registerObject(newObj);
 
     newObj->setMaterial(UlikoMaterial::WOOD, *pMaterialRegistry);

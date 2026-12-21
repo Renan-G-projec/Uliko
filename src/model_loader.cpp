@@ -1,6 +1,7 @@
 // Ad Maiorem Dei Gloriam!
 #include "model_loader.hpp"
 
+#include <algorithm>
 #include <assimp/Importer.hpp>
 #include <assimp/postprocess.h>
 #include <assimp/scene.h>
@@ -18,7 +19,6 @@ Model ModelLoader::loadModel(const std::string &path)
     Model model;
     model.parts.reserve(scene->mNumMeshes);
     model.meshes.reserve(scene->mNumMeshes);
-    model.textures.reserve(scene->mNumTextures);
 
     for (int meshIndex = 0; meshIndex < scene->mNumMeshes; ++meshIndex)
     {
@@ -57,6 +57,14 @@ Model ModelLoader::loadModel(const std::string &path)
             meshVertices.emplace_back(aiVertex.x, aiVertex.y, aiVertex.z,
                                       aiNormal.x, aiNormal.y, aiNormal.z,
                                       aiUVW.x, aiUVW.y);
+
+            model.minBoundaries.x = std::min(model.minBoundaries.x, aiVertex.x);
+            model.minBoundaries.y = std::min(model.minBoundaries.y, aiVertex.y);
+            model.minBoundaries.z = std::min(model.minBoundaries.z, aiVertex.z);
+
+            model.maxBoundaries.x = std::max(model.minBoundaries.x, aiVertex.x);
+            model.maxBoundaries.y = std::max(model.minBoundaries.y, aiVertex.y);
+            model.maxBoundaries.z = std::max(model.minBoundaries.z, aiVertex.z);
         }
 
         for (int faceIndex = 0; faceIndex < mesh->mNumFaces; ++faceIndex)
@@ -71,32 +79,7 @@ Model ModelLoader::loadModel(const std::string &path)
 
         model.meshes.emplace_back(meshVertices, meshIndices);
 
-        int16_t textureIndex = -1;
-        /*
-         * TODO: Add a way to check for the albedo textures and if
-         * found push to the model.parts vector.
-         */
-
-        if (scene->HasMaterials() &&
-            mesh->mMaterialIndex >= 0 &&
-            mesh->mMaterialIndex < scene->mNumMaterials)
-        {
-            const aiMaterial *material =
-                scene->mMaterials[mesh->mMaterialIndex];
-            aiString texturePath;
-
-            if (material->GetTexture(aiTextureType_DIFFUSE, 0, &texturePath) ==
-                AI_SUCCESS)
-            {
-                const std::string pstr = texturePath.C_Str();
-                std::cout << "found emb texture with id " << pstr << " Yay !\n";
-                if (pstr[0] == '*')
-                {
-                    textureIndex = std::stoi(pstr.substr(1));
-                }
-            }
-        }
-        model.parts.emplace_back(meshIndex, textureIndex);
+        model.parts.emplace_back(meshIndex);
     }
 
     return model;

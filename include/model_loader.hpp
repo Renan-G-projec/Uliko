@@ -4,20 +4,22 @@
 #include <cstdint>
 #include <string>
 #include <assimp/texture.h>
+#include <glm/vec3.hpp>
 #include "texture.hpp"
 #include "mesh.hpp"
 
 struct ModelPart
 {
     int16_t meshIndex = -1;
-    int16_t textureIndex = -1;
 };
 
 struct Model
 {
     std::vector<ModelPart> parts;
     std::vector<Mesh> meshes;
-    std::vector<Texture> textures;
+
+    glm::vec3 minBoundaries{0.0f};
+    glm::vec3 maxBoundaries{0.0f};
 };
 
 // This class is a wrapper that translates
