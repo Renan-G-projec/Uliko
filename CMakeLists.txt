@@ -46,27 +46,28 @@ find_package(assimp REQUIRED)
 target_sources(Uliko PRIVATE
     src/main.cpp
 
-    src/vao.cpp
-    src/vbo.cpp
-    src/ebo.cpp
-    src/shader.cpp
-    src/texture.cpp
-    src/material.cpp
-    src/transition_material.cpp
-    src/mesh.cpp
-    src/camera.cpp
-    src/model_loader.cpp
+    src/graphics/vao.cpp
+    src/graphics/vbo.cpp
+    src/graphics/ebo.cpp
+    src/graphics/shader.cpp
+    src/graphics/texture.cpp
+    src/graphics/material.cpp
+    src/graphics/transition_material.cpp
+    src/graphics/mesh.cpp
+    src/graphics/camera.cpp
+    src/graphics/model_loader.cpp
+    src/graphics/model_manager.cpp
+    src/graphics/shader_manager.cpp
+    src/graphics/fbo.cpp
+    src/graphics/bloom_drawer.cpp
+
     src/game_object.cpp
     src/uliko_object.cpp
     src/object_registry.cpp
-    src/fbo.cpp
-    src/bloom_drawer.cpp
     src/input_manager.cpp
     src/game.cpp
     src/uliko_material.cpp
     src/player.cpp
-    src/model_manager.cpp
-    src/shader_manager.cpp
 
     external/stb/stb_image.cpp
     external/glad/src/gl.c
