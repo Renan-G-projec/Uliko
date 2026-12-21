@@ -1,8 +1,8 @@
 // Ad Maiorem Dei Gloriam!
 #pragma once
 
-#include "material.hpp"
-#include "scene.hpp"
+#include "graphics/material.hpp"
+#include "graphics/scene.hpp"
 
 class TransitionRenderMaterial : public RenderMaterial
 {

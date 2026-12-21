@@ -1,5 +1,5 @@
 // Ad Maiorem Dei Gloriam!
-#include "mesh.hpp"
+#include "graphics/mesh.hpp"
 
 Mesh::Mesh(const std::vector<Vertex>& vertices, const std::vector<GLuint>& indices)
     :   mNumIndices{indices.size()},

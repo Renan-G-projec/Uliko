@@ -1,6 +1,6 @@
 // Ad Maiorem Dei Gloriam!
-#include "fbo.hpp"
-#include "texture.hpp"
+#include "graphics/fbo.hpp"
+#include "graphics/texture.hpp"
 #include <iostream>
 
 

@@ -4,10 +4,10 @@
 #include <vector>
 #include <glad/gl.h>
 
-#include "vertex.hpp"
-#include "vbo.hpp"
-#include "ebo.hpp"
-#include "vao.hpp"
+#include "graphics/vertex.hpp"
+#include "graphics/vbo.hpp"
+#include "graphics/ebo.hpp"
+#include "graphics/vao.hpp"
 
 class Mesh
 {

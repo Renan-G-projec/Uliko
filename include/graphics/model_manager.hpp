@@ -1,8 +1,8 @@
 // Ad Maiorem Dei Gloriam!
 #pragma once
 
-#include "model_loader.hpp"
 #include <unordered_map>
+#include "graphics/model_loader.hpp"
 
 class ModelManager
 {

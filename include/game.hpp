@@ -1,27 +1,26 @@
 // Ad Maiorem Dei Gloriam!
 #pragma once
 
-#include "BulletCollision/BroadphaseCollision/btDbvtBroadphase.h"
-#include "BulletCollision/CollisionDispatch/btCollisionConfiguration.h"
-#include "BulletCollision/CollisionDispatch/btCollisionDispatcher.h"
-#include "BulletCollision/CollisionShapes/btBoxShape.h"
-#include "BulletCollision/CollisionShapes/btStaticPlaneShape.h"
-#include "BulletDynamics/ConstraintSolver/btSequentialImpulseConstraintSolver.h"
-#include "BulletDynamics/Dynamics/btDiscreteDynamicsWorld.h"
+#include <vector>
+
+#include <glad/gl.h>
+#include <GLFW/glfw3.h>
+#include <btBulletCollisionCommon.h>
+#include <btBulletDynamicsCommon.h>
+
+#include "graphics/model_manager.hpp"
+#include "graphics/shader_manager.hpp"
+#include "graphics/bloom_drawer.hpp"
+#include "graphics/scene.hpp"
+
 #include "game_object.hpp"
-#include "model_manager.hpp"
 #include "object_registry.hpp"
 #include "player.hpp"
-#include "shader_manager.hpp"
 #include "uliko_object.hpp"
-#include "scene.hpp"
-#include "bloom_drawer.hpp"
 #include "input_manager.hpp"
 #include "uliko_material.hpp"
 
-#include <GLFW/glfw3.h>
 
-#include <vector>
 
 struct PhysicsWorld 
 {

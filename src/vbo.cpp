@@ -1,7 +1,7 @@
 // Ad Maiorem Dei Gloriam!
 #include <utility>
-#include "vbo.hpp"
-#include "vertex.hpp"
+#include "graphics/vbo.hpp"
+#include "graphics/vertex.hpp"
 
 VBO::VBO()
 {

@@ -3,9 +3,9 @@
 
 #include <BulletDynamics/Dynamics/btRigidBody.h>
 #include <glad/gl.h>
-#include "texture.hpp"
-#include "shader.hpp"
-#include "scene.hpp"
+#include "graphics/texture.hpp"
+#include "graphics/shader.hpp"
+#include "graphics/scene.hpp"
 
 class RenderMaterial 
 {

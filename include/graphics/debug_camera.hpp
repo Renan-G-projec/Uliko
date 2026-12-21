@@ -1,7 +1,7 @@
 // Ad Maiorem Dei Gloriam!
 
 #include <GLFW/glfw3.h>
-#include "camera.hpp"
+#include "graphics/camera.hpp"
 
 class DebugCamera
 {

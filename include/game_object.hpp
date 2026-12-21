@@ -3,14 +3,12 @@
 
 #include <glm/vec3.hpp>
 #include <btBulletCollisionCommon.h>
-#include "BulletCollision/CollisionShapes/btCollisionShape.h"
-#include "BulletDynamics/Dynamics/btRigidBody.h"
-#include "LinearMath/btDefaultMotionState.h"
-#include "LinearMath/btTransform.h"
-#include "material.hpp"
-#include "model_loader.hpp"
-#include "camera.hpp"
-#include "scene.hpp"
+#include <btBulletDynamicsCommon.h>
+
+#include "graphics/material.hpp"
+#include "graphics/model_loader.hpp"
+#include "graphics/camera.hpp"
+#include "graphics/scene.hpp"
 
 class GameObject
 {

@@ -1,6 +1,6 @@
 // Ad Maiorem Dei Gloriam!
-#include "bloom_drawer.hpp"
-#include "fbo.hpp"
+#include "graphics/bloom_drawer.hpp"
+#include "graphics/fbo.hpp"
 #include <utility>
 
 void BloomDrawer::clear()

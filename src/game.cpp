@@ -1,21 +1,24 @@
 // Ad Maiorem Dei Gloriam!
 #include "game.hpp"
-#include "BulletCollision/BroadphaseCollision/btDbvtBroadphase.h"
-#include "BulletCollision/CollisionDispatch/btCollisionDispatcher.h"
-#include "BulletDynamics/ConstraintSolver/btSequentialImpulseConstraintSolver.h"
-#include "BulletDynamics/Dynamics/btDiscreteDynamicsWorld.h"
-#include "GLFW/glfw3.h"
-#include "bloom_drawer.hpp"
-#include "game_object.hpp"
-#include <glm/glm.hpp>
-#include "input_manager.hpp"
-#include "material.hpp"
-#include "object_registry.hpp"
-#include "transition_material.hpp"
-#include "uliko_material.hpp"
-#include "uliko_object.hpp"
+
 #include <iostream>
 #include <new>
+
+#include <glm/glm.hpp>
+#include <BulletCollision/BroadphaseCollision/btDbvtBroadphase.h>
+#include <BulletCollision/CollisionDispatch/btCollisionDispatcher.h>
+#include <BulletDynamics/ConstraintSolver/btSequentialImpulseConstraintSolver.h>
+#include <BulletDynamics/Dynamics/btDiscreteDynamicsWorld.h>
+
+#include "graphics/bloom_drawer.hpp"
+#include "graphics/material.hpp"
+#include "graphics/transition_material.hpp"
+
+#include "game_object.hpp"
+#include "input_manager.hpp"
+#include "object_registry.hpp"
+#include "uliko_material.hpp"
+#include "uliko_object.hpp"
 
 Game::Game(glm::ivec2 screensize)
     : mScreensize{screensize}

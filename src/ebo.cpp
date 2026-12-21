@@ -1,6 +1,6 @@
 // Ad Maiorem Dei Gloriam!
 #include <utility>
-#include "ebo.hpp"
+#include "graphics/ebo.hpp"
 
 EBO::EBO()
 {

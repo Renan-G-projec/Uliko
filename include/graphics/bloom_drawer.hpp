@@ -3,11 +3,11 @@
 
 #include <glm/vec3.hpp>
 #include <glm/vec2.hpp>
-#include "camera.hpp"
-#include "fbo.hpp"
+#include "graphics/camera.hpp"
+#include "graphics/fbo.hpp"
+#include "graphics/mesh.hpp"
+#include "graphics/scene.hpp"
 #include "game_object.hpp"
-#include "mesh.hpp"
-#include "scene.hpp"
 
 class BloomDrawer
 {

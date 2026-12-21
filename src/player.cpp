@@ -1,10 +1,11 @@
 // Ad Maiorem Dei Gloriam!
 #include "player.hpp"
-#include "BulletCollision/CollisionDispatch/btCollisionObject.h"
-#include "BulletDynamics/Dynamics/btRigidBody.h"
-#include "GLFW/glfw3.h"
-#include "LinearMath/btTransform.h"
-#include "LinearMath/btVector3.h"
+
+#include <BulletCollision/CollisionDispatch/btCollisionObject.h>
+#include <BulletDynamics/Dynamics/btRigidBody.h>
+#include <LinearMath/btTransform.h>
+#include <LinearMath/btVector3.h>
+
 #include "input_manager.hpp"
 #include "object_registry.hpp"
 #include "raycast.hpp"

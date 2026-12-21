@@ -4,7 +4,7 @@
 #include "game_object.hpp"
 #include "uliko_object.hpp"
 #include <unordered_map>
-#include  <BulletCollision/CollisionDispatch/btCollisionObject.h>
+#include <BulletCollision/CollisionDispatch/btCollisionObject.h>
 
 // This class is kinda of a registry, provides metadata,
 // every object shall be created here to help things like 

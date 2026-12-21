@@ -1,5 +1,5 @@
 // Ad Maiorem Dei Gloriam!
-#include "transition_material.hpp"
+#include "graphics/transition_material.hpp"
 
 void TransitionRenderMaterial::use(const Scene& scene)
 {

@@ -1,10 +1,11 @@
 // Ad Maiorem Dei Gloriam!
 #pragma once
 
-#include "material.hpp"
-#include "shader.hpp"
-#include "texture.hpp"
 #include <unordered_map>
+
+#include "graphics/material.hpp"
+#include "graphics/shader.hpp"
+#include "graphics/texture.hpp"
 
 enum class UlikoMaterial
 {

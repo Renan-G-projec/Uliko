@@ -2,7 +2,7 @@
 #pragma once
 
 #include <glad/gl.h>
-#include "texture.hpp"
+#include "graphics/texture.hpp"
 
 class FBO
 {

@@ -1,7 +1,7 @@
 // Ad Maiorem Dei Gloriam!
 
-#include "shader.hpp"
-#include "shader_manager.hpp"
+#include "graphics/shader.hpp"
+#include "graphics/shader_manager.hpp"
 
 void ShaderManager::loadShader(const char* name, const char* vertSrc, const char* fragSrc) noexcept
 {

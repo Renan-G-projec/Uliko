@@ -1,9 +1,11 @@
 // Ad Maiorem Dei Gloriam!
 #pragma once
 
-#include "BulletCollision/CollisionShapes/btCollisionShape.h"
-#include "camera.hpp"
-#include "transition_material.hpp"
+#include <BulletCollision/CollisionShapes/btCollisionShape.h>
+
+#include "graphics/camera.hpp"
+#include "graphics/transition_material.hpp"
+
 #include "game_object.hpp"
 #include "uliko_material.hpp"
 

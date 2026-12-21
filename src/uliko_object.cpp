@@ -1,9 +1,12 @@
 // Ad Maiorem Dei Gloriam!
 #include "uliko_object.hpp"
-#include "LinearMath/btVector3.h"
-#include "material.hpp"
-#include "uliko_material.hpp"
+
 #include <glm/gtc/matrix_transform.hpp>
+#include <LinearMath/btVector3.h>
+
+#include "graphics/material.hpp"
+
+#include "uliko_material.hpp"
 
 void UlikoObject::update(float dt)
 {

@@ -1,8 +1,8 @@
 // Ad Maiorem Dei Gloriam!
 #pragma once
 
-#include "shader.hpp"
 #include <unordered_map>
+#include "graphics/shader.hpp"
 
 class ShaderManager
 {

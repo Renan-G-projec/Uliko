@@ -5,11 +5,12 @@
 #include <glm/vec3.hpp>
 
 #include <BulletDynamics/Dynamics/btRigidBody.h>
-#include "BulletCollision/CollisionShapes/btBoxShape.h"
-#include "BulletDynamics/Dynamics/btDiscreteDynamicsWorld.h"
-#include "LinearMath/btDefaultMotionState.h"
+#include <BulletCollision/CollisionShapes/btBoxShape.h>
+#include <BulletDynamics/Dynamics/btDiscreteDynamicsWorld.h>
+#include <LinearMath/btDefaultMotionState.h>
+
+#include "graphics/camera.hpp"
 #include "input_manager.hpp"
-#include "camera.hpp"
 #include "object_registry.hpp"
 #include "uliko_material.hpp"
 

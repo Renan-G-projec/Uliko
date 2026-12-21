@@ -3,7 +3,7 @@
 #include <iostream>
 #include <glm/gtc/type_ptr.hpp>
 #include <utility>
-#include "shader.hpp"
+#include "graphics/shader.hpp"
 
 #ifndef NDEBUG
     const char* getShaderTypeString(GLenum);

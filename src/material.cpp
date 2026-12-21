@@ -1,5 +1,5 @@
 // Ad Maiorem Dei Gloriam!
-#include "material.hpp"
+#include "graphics/material.hpp"
 
 void RenderMaterial::use(const Scene& scene)
 {

@@ -1,12 +1,12 @@
 // Ad Maiorem Dei Gloriam!
-#include "model_loader.hpp"
+#include "graphics/model_loader.hpp"
 
-#include <algorithm>
+#include <iostream>
+
 #include <assimp/Importer.hpp>
 #include <assimp/postprocess.h>
 #include <assimp/scene.h>
 #include <assimp/types.h>
-#include <iostream>
 
 Model ModelLoader::loadModel(const std::string &path)
 {

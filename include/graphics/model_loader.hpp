@@ -5,8 +5,8 @@
 #include <string>
 #include <assimp/texture.h>
 #include <glm/vec3.hpp>
-#include "texture.hpp"
-#include "mesh.hpp"
+#include "graphics/texture.hpp"
+#include "graphics/mesh.hpp"
 
 struct ModelPart
 {

@@ -1,5 +1,5 @@
 // Ad Maiorem Dei Gloriam!
-#include "camera.hpp"
+#include "graphics/camera.hpp"
 #include "glm/ext/matrix_clip_space.hpp"
 #include <glm/gtc/matrix_transform.hpp>
 #include <cmath>

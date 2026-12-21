@@ -1,6 +1,6 @@
 // Ad Maiorem Dei Gloriam!
 #include <utility>
-#include "vao.hpp"
+#include "graphics/vao.hpp"
 
 VAO::VAO()
 {

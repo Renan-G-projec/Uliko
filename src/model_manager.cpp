@@ -1,8 +1,8 @@
 // Ad Maiorem Dei Gloriam!
 #pragma once
 
-#include "model_manager.hpp"
-#include "model_loader.hpp"
+#include "graphics/model_manager.hpp"
+#include "graphics/model_loader.hpp"
 
 Model& ModelManager::getModel(const char* path) noexcept
 {

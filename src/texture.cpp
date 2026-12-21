@@ -2,8 +2,7 @@
 #include <stb_image.h>
 #include <iostream>
 #include <utility>
-#include "texture.hpp"
-#include "material.hpp"
+#include "graphics/texture.hpp"
 
 Texture::Texture(GLenum type, GLint minFilter, GLint magFilter, GLint wrapX, GLint wrapY)
     : mType{type}

@@ -5,7 +5,7 @@
 #include <glad/gl.h>
 #include <glm/vec3.hpp>
 
-#include "light.hpp"
+#include "graphics/light.hpp"
 
 struct Scene 
 {

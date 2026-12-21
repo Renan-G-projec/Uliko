@@ -3,7 +3,7 @@
 
 #include <vector>
 #include <glad/gl.h>
-#include "vertex.hpp"
+#include "graphics/vertex.hpp"
 
 class VBO
 {
