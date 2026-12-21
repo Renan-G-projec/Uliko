@@ -11,10 +11,15 @@ class UlikoObject : public GameObject
 {
 public:
     UlikoObject(Model* model, const TransitionRenderMaterial& material, Shader* borderShader, float mass, btCollisionShape* shape)
-        : GameObject(model, &mMaterial, mass, shape), mBaseMass{mass}, mMaterial{material}, pBorderShader{borderShader} {};
+        : GameObject(model, &mMaterial, mass, shape), mBaseMass{mass}, mMaterial{material}, pBorderShader{borderShader} 
+    {
+        mBody.setFriction(10.0f);
+    };
     UlikoObject(glm::vec3 position, glm::vec3 scale, glm::vec3 rotation, Shader* borderShader, float mass, btCollisionShape* shape, Model* model, const TransitionRenderMaterial& material)
-        : GameObject(position, scale, rotation, mass, shape, model, &mMaterial), mBaseMass{mass}, mMaterial{material}, pBorderShader{borderShader} {}
-
+        : GameObject(position, scale, rotation, mass, shape, model, &mMaterial), mBaseMass{mass}, mMaterial{material}, pBorderShader{borderShader}
+    {
+        mBody.setFriction(10.0f);
+    };
 
     virtual void update(float dt) override;
     virtual void draw(const Scene& scene, const PerspectiveCamera& camera, Shader* optionalShader = nullptr) override;

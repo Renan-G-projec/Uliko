@@ -23,6 +23,7 @@ public:
         transform.setOrigin({mPosition.x, mPosition.y, mPosition.z});
         btDefaultMotionState* motionState = new btDefaultMotionState(transform);
         mBody.setMotionState(motionState);
+        mBody.setWorldTransform(transform);
     }
     GameObject(glm::vec3 position, glm::vec3 scale, glm::vec3 rotation, float mass, btCollisionShape* shape, Model* model, RenderMaterial* material)
         : mPosition{position}, mScale{scale}, mRotation{rotation}, mBody{mass, nullptr, shape}, pModel{model}, pMaterial{material}
@@ -32,6 +33,7 @@ public:
         transform.setOrigin({mPosition.x, mPosition.y, mPosition.z});
         btDefaultMotionState* motionState = new btDefaultMotionState(transform);
         mBody.setMotionState(motionState);
+        mBody.setWorldTransform(transform);
     }
     virtual void update(float dt);
     virtual void draw(const Scene& scene, const PerspectiveCamera& camera, Shader* optionalShader = nullptr);

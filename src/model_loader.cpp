@@ -62,9 +62,9 @@ Model ModelLoader::loadModel(const std::string &path)
             model.minBoundaries.y = std::min(model.minBoundaries.y, aiVertex.y);
             model.minBoundaries.z = std::min(model.minBoundaries.z, aiVertex.z);
 
-            model.maxBoundaries.x = std::max(model.minBoundaries.x, aiVertex.x);
-            model.maxBoundaries.y = std::max(model.minBoundaries.y, aiVertex.y);
-            model.maxBoundaries.z = std::max(model.minBoundaries.z, aiVertex.z);
+            model.maxBoundaries.x = std::max(model.maxBoundaries.x, aiVertex.x);
+            model.maxBoundaries.y = std::max(model.maxBoundaries.y, aiVertex.y);
+            model.maxBoundaries.z = std::max(model.maxBoundaries.z, aiVertex.z);
         }
 
         for (int faceIndex = 0; faceIndex < mesh->mNumFaces; ++faceIndex)

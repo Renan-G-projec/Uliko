@@ -78,6 +78,8 @@ bool Game::loadOpenGL()
     glfwMakeContextCurrent(pWindow);
 
     bool success = gladLoadGL(glfwGetProcAddress);
+    glEnable(GL_DEPTH_TEST);
+    glEnable(GL_CULL_FACE);
     return success;
 }
 
@@ -199,7 +201,7 @@ bool Game::loadFloor()
     std::vector<GLuint> floorIndices =
     {
         0, 1, 2,
-        2, 1, 3
+        1, 3, 2
     };
 
     VAO floorVao;
