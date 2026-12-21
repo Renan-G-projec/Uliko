@@ -5,6 +5,7 @@
 #include <btBulletCollisionCommon.h>
 #include <btBulletDynamicsCommon.h>
 
+#include "BulletCollision/CollisionShapes/btCollisionShape.h"
 #include "graphics/material.hpp"
 #include "graphics/model_loader.hpp"
 #include "graphics/camera.hpp"
@@ -13,6 +14,10 @@
 class GameObject
 {
 public:
+    // Constructs a static shaped object
+    GameObject(btCollisionShape* shape) 
+        : GameObject(nullptr, nullptr, 0.0f, shape) {};
+
     GameObject(Model* model, RenderMaterial* material, float mass, btCollisionShape* shape)
         : pModel{model}, pMaterial{material}, mBody{mass, nullptr, shape} 
     {
@@ -40,7 +45,10 @@ public:
 
     void setMaterial(RenderMaterial* material) { pMaterial = material; }
     glm::mat4 getModelMatrix() const;
+
     glm::vec3 getPosition() const { return mPosition; }
+    void setPosition(glm::vec3 position);
+
     btRigidBody* getBody() { return &mBody; };
     const btRigidBody* getBody() const { return &mBody; }
 

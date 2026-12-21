@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <string>
 #include <assimp/texture.h>
+#include <assimp/mesh.h>
 #include <glm/vec3.hpp>
 #include "graphics/texture.hpp"
 #include "graphics/mesh.hpp"
@@ -11,6 +12,8 @@
 struct ModelPart
 {
     int16_t meshIndex = -1;
+    bool hasNormals = true;
+    bool hasUV = true;
 };
 
 struct Model
@@ -36,4 +39,5 @@ public:
 
 private:
     Texture loadTextureFromTexels(const aiTexture& tex);
+    Mesh processMesh(aiMesh* mesh);
 };

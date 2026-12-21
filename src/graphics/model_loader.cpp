@@ -1,6 +1,8 @@
 // Ad Maiorem Dei Gloriam!
 #include "graphics/model_loader.hpp"
+#include "graphics/vao.hpp"
 
+#include <assimp/vector3.h>
 #include <iostream>
 
 #include <assimp/Importer.hpp>
@@ -22,65 +24,112 @@ Model ModelLoader::loadModel(const std::string &path)
 
     for (int meshIndex = 0; meshIndex < scene->mNumMeshes; ++meshIndex)
     {
-        const aiMesh *mesh = scene->mMeshes[meshIndex];
-        if (!mesh->HasNormals())
-        {
-            std::cout << "Warning: While loading model " << path
-                      << ": Normals not found int mesh " << meshIndex
-                      << ". Ignoring mesh...\n";
-            continue;
-        }
-        if (!mesh->HasTextureCoords(0))
-        {
-            std::cout << "Warning: While loading model " << path
-                      << ": UVW mapping not found int mesh " << meshIndex
-                      << ". Ignoring mesh...\n";
-            continue;
-        }
+        aiMesh *mesh = scene->mMeshes[meshIndex];
+        bool hasUv = mesh->HasTextureCoords(0);
+        bool hasNormals = mesh->HasNormals();
 
+        model.meshes.emplace_back(processMesh(mesh));
+
+        model.parts.emplace_back(meshIndex, hasNormals, hasUv);
+    }
+
+    return model;
+}
+
+Mesh ModelLoader::processMesh(aiMesh *mesh)
+{
+    std::vector<GLuint> meshIndices;
+    meshIndices.reserve(mesh->mNumFaces *3); // Some primitives can have less indices, but 3
+                                                // is a good amount to reserve i think ... ?
+
+    for (int faceIndex = 0; faceIndex < mesh->mNumFaces; ++faceIndex)
+    {
+        for (int index = 0; index < mesh->mFaces[faceIndex].mNumIndices; ++index)
+        {
+            meshIndices.emplace_back(mesh->mFaces[faceIndex].mIndices[index]);
+        }
+    }
+
+    if (mesh->HasNormals() && mesh->HasTextureCoords(0))
+    {
         std::vector<Vertex> meshVertices;
-        std::vector<GLuint> meshIndices;
 
         meshVertices.reserve(mesh->mNumVertices);
-        meshIndices.reserve(mesh->mNumFaces *
-                            3); // Some primitives can have less indices, but 3
-                                // is a good amount to reserve i think ... ?
 
-        for (int vertexIndex = 0;
-             vertexIndex < scene->mMeshes[meshIndex]->mNumVertices;
-             ++vertexIndex)
+        for (int vertexIndex = 0; vertexIndex < mesh->mNumVertices; ++vertexIndex)
         {
             aiVector3D aiVertex = mesh->mVertices[vertexIndex];
             aiVector3D aiNormal = mesh->mNormals[vertexIndex];
             aiVector3D aiUVW = mesh->mTextureCoords[0][vertexIndex];
 
-            meshVertices.emplace_back(aiVertex.x, aiVertex.y, aiVertex.z,
-                                      aiNormal.x, aiNormal.y, aiNormal.z,
-                                      aiUVW.x, aiUVW.y);
-
-            model.minBoundaries.x = std::min(model.minBoundaries.x, aiVertex.x);
-            model.minBoundaries.y = std::min(model.minBoundaries.y, aiVertex.y);
-            model.minBoundaries.z = std::min(model.minBoundaries.z, aiVertex.z);
-
-            model.maxBoundaries.x = std::max(model.maxBoundaries.x, aiVertex.x);
-            model.maxBoundaries.y = std::max(model.maxBoundaries.y, aiVertex.y);
-            model.maxBoundaries.z = std::max(model.maxBoundaries.z, aiVertex.z);
+            meshVertices.emplace_back(aiVertex.x, aiVertex.y, aiVertex.z, aiNormal.x, aiNormal.y, aiNormal.z, aiUVW.x, aiUVW.y);
         }
 
-        for (int faceIndex = 0; faceIndex < mesh->mNumFaces; ++faceIndex)
-        {
-            for (int index = 0; index < mesh->mFaces[faceIndex].mNumIndices;
-                 ++index)
-            {
-                meshIndices.emplace_back(
-                    mesh->mFaces[faceIndex].mIndices[index]);
-            }
-        }
-
-        model.meshes.emplace_back(meshVertices, meshIndices);
-
-        model.parts.emplace_back(meshIndex);
+        
+        return Mesh{meshVertices, meshIndices};
     }
 
-    return model;
+    if (mesh->HasNormals() && !mesh->HasTextureCoords(0))
+    {
+        std::vector<GLfloat> meshVertices;
+        for (int vertexIndex = 0; vertexIndex < mesh->mNumVertices; ++vertexIndex)
+        {
+            aiVector3D aiVertex = mesh->mVertices[vertexIndex];
+            aiVector3D aiNormal = mesh->mNormals[vertexIndex];
+
+            meshVertices.push_back(aiVertex.x);
+            meshVertices.push_back(aiVertex.y);
+            meshVertices.push_back(aiVertex.z);
+            meshVertices.push_back(aiNormal.x);
+            meshVertices.push_back(aiNormal.y);
+            meshVertices.push_back(aiNormal.z);
+        }
+
+        VAO vao;
+        vao.bind();
+
+        VBO vbo{meshVertices};
+        vbo.bind();
+
+        EBO ebo{meshIndices};
+        ebo.bind();
+
+        vao.defineAttribute(0, 3, GL_FLOAT, 6 * sizeof(GLfloat), reinterpret_cast<void*>(0));
+        vao.defineAttribute(1, 3, GL_FLOAT, 6 * sizeof(GLfloat), reinterpret_cast<void*>(3 * sizeof(GLfloat)));
+
+        return Mesh{std::move(vao), std::move(vbo), std::move(ebo), meshIndices.size()};
+    }
+
+
+    if (!mesh->HasNormals() && mesh->HasTextureCoords(0))
+    {
+        std::vector<GLfloat> meshVertices;
+        for (int vertexIndex = 0; vertexIndex < mesh->mNumVertices; ++vertexIndex)
+        {
+            aiVector3D aiVertex = mesh->mVertices[vertexIndex];
+            aiVector3D aiUVW = mesh->mTextureCoords[0][vertexIndex];
+
+            meshVertices.push_back(aiVertex.x);
+            meshVertices.push_back(aiVertex.y);
+            meshVertices.push_back(aiVertex.z);
+            meshVertices.push_back(aiUVW.x);
+            meshVertices.push_back(aiUVW.y);
+        }
+
+        VAO vao;
+        vao.bind();
+
+        VBO vbo{meshVertices};
+        vbo.bind();
+
+        EBO ebo{meshIndices};
+        ebo.bind();
+
+        vao.defineAttribute(0, 3, GL_FLOAT, 5 * sizeof(GLfloat), reinterpret_cast<void*>(0));
+        vao.defineAttribute(1, 2, GL_FLOAT, 5 * sizeof(GLfloat), reinterpret_cast<void*>(3 * sizeof(GLfloat)));
+
+        return Mesh{std::move(vao), std::move(vbo), std::move(ebo), meshIndices.size()};
+    }
+
+    return Mesh{{}, {}};
 }

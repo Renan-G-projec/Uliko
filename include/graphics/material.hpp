@@ -10,10 +10,10 @@
 class RenderMaterial
 {
 public:
-    RenderMaterial(const glm::vec3& color)
-        : mIsSolidColor{true}, mSolidColor{color}, mIsLit{false} {}
-    RenderMaterial(const glm::vec3& color, Texture* specular, const GLfloat specularIntensity, const GLfloat shininess) 
-        : mIsSolidColor{true}, mSolidColor{color}, pSpecular{specular}, mSpecularIntensity{specularIntensity}, mShininess{shininess}, mIsLit{true} {};
+    RenderMaterial(const glm::vec3& color, Shader* shader)
+        : mIsSolidColor{true}, mSolidColor{color}, pShader{shader}, mIsLit{false} {}
+    RenderMaterial(const glm::vec3& color, Texture* specular, Shader* shader, const GLfloat specularIntensity, const GLfloat shininess) 
+        : mIsSolidColor{true}, mSolidColor{color}, pSpecular{specular}, pShader{shader}, mSpecularIntensity{specularIntensity}, mShininess{shininess}, mIsLit{true} {};
     RenderMaterial(Texture* albedo, Shader* shader)
         : mIsSolidColor{false}, pAlbedo{albedo}, pShader{shader}, mIsLit{false} {}
     RenderMaterial(Texture* albedo, Texture* specular, Shader* shader, const GLfloat specularIntensity, const GLfloat shininess)

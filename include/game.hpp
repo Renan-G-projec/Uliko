@@ -14,6 +14,7 @@
 #include "graphics/scene.hpp"
 
 #include "game_object.hpp"
+#include "map.hpp"
 #include "object_registry.hpp"
 #include "player.hpp"
 #include "uliko_object.hpp"
@@ -49,10 +50,7 @@ private:
     bool loadInputs();
     bool loadGeneralDependencies();
     bool loadShaders();
-    bool loadFloor();
     bool loadObjects();
-
-    void drawFloor();
 
     void update(float dt);
     void draw();
@@ -63,10 +61,7 @@ private:
 
     glm::ivec2 mScreensize;
     Mesh* pScreenMesh {nullptr};
-
-    Mesh* pFloorMesh {nullptr};
-    btStaticPlaneShape mFloorShape{{0.0f, 1.0f, 0.0f}, 0.0f};
-    btRigidBody mFloorBody {0.0f, nullptr, &mFloorShape};
+    Map mMap;
 
     // Ok so it needs to be a pointer because c++ doesnt let we instantiate those after the constructor and opengl is onlu loaded later
     UlikoMaterialRegistry* pMaterialRegistry {nullptr};

@@ -27,8 +27,6 @@ Game::Game(glm::ivec2 screensize)
 Game::~Game()
 {
     // If anyoone is reading this, i know i should use smart pointers, but it is not needed at this scope and im too lazy today :p
-    std::cout << "Game: Unloading floor...\n";
-    delete pFloorMesh;
 
     std::cout << "Game: Unloading general dependencies...\n";
     delete pBloomDrawer;
@@ -174,83 +172,18 @@ bool Game::loadShaders()
     std::cout << "Game: Loading Shaders...\n";
 
     mShaderManager.loadShader("default", "assets/shaders/main.vert", "assets/shaders/main.frag");
-    mShaderManager.loadShader("untextured", "assets/shaders/untextured.vert", "assets/shaders/untextured.frag");
+    mShaderManager.loadShader("solid_color", "assets/shaders/untextured.vert", "assets/shaders/untextured.frag");
     mShaderManager.loadShader("border", "assets/shaders/border.vert", "assets/shaders/border.frag");
     mShaderManager.loadShader("transition", "assets/shaders/main.vert", "assets/shaders/transition.frag");
 
     bool success = 
         mShaderManager.getShader("default") && 
-        mShaderManager.getShader("untextured") && 
+        mShaderManager.getShader("solid_color") && 
         mShaderManager.getShader("border") &&
         mShaderManager.getShader("transition");
 
     return success;
 }
-
-bool Game::loadFloor()
-{
-    std::cout << "Game: Loading floor...\n";
-
-    mPhysicsWorld.world->addRigidBody(&mFloorBody);
-
-    std::vector<GLfloat> floorVertices =
-    {
-        -100.0f, 0.0f, -100.0f, 0.0f, 1.0f, 0.0f,
-        100.0f, 0.0f, -100.0f, 0.0f, 1.0f, 0.0f,
-        -100.0f, 0.0f, 100.0f, 0.0f, 1.0f, 0.0f,
-        100.0f, 0.0f, 100.0f, 0.0f, 1.0f, 0.0f
-    };
-
-    std::vector<GLuint> floorIndices =
-    {
-        0, 1, 2,
-        1, 3, 2
-    };
-
-    VAO floorVao;
-    floorVao.bind();
-
-    VBO floorVbo{floorVertices};
-    floorVbo.bind();
-
-    EBO floorEbo{floorIndices};
-    floorEbo.bind();
-
-    floorVao.defineAttribute(0, 3, GL_FLOAT, 6 * sizeof(GLfloat), reinterpret_cast<void*>(0));
-    floorVao.defineAttribute(1, 3, GL_FLOAT, 6 * sizeof(GLfloat), reinterpret_cast<void*>(3 * sizeof(GLfloat)));
-
-    pFloorMesh = new (std::nothrow) Mesh(std::move(floorVao), std::move(floorVbo), std::move(floorEbo), floorIndices.size());
-    return pFloorMesh;
-};
-
-void Game::drawFloor()
-{
-    Shader* pUntexturedShader = mShaderManager.getShader("untextured");
-    pUntexturedShader->use();
-    pUntexturedShader->setMat4("uModel", glm::mat4{1.0f});
-    pUntexturedShader->setMat4("uCamera", mPlayer.getCamera().getMatrix());
-    pUntexturedShader->setVec3("uViewerPos", mPlayer.getCamera().position);
-    pUntexturedShader->setVec3("uColor", {0.0f, 0.7f, 0.2f});
-
-    pUntexturedShader->setFloat("uMaterial.specularIntensity", 32);
-    pUntexturedShader->setFloat("uMaterial.shininess", 32);
-    
-    pUntexturedShader->setVec3("uAmbientColor", mScene.ambientColor);
-    pUntexturedShader->setFloat("uAmbientIntensity", mScene.ambientIntensity);
-
-    pUntexturedShader->setVec3("uDirectionalLight.direction", mScene.directionalLights[0].direction);
-    pUntexturedShader->setVec3("uDirectionalLight.color", mScene.directionalLights[0].color);
-    pUntexturedShader->setFloat("uDirectionalLight.intensity", mScene.directionalLights[0].intensity);
-
-    pUntexturedShader->setVec3("uPointLight.position", mScene.pointLights[0].position);
-    pUntexturedShader->setVec3("uPointLight.color", mScene.pointLights[0].color);
-    pUntexturedShader->setFloat("uPointLight.intensity", mScene.pointLights[0].intensity);
-
-    pUntexturedShader->setFloat("uPointLight.constant", mScene.pointLights[0].constant);
-    pUntexturedShader->setFloat("uPointLight.linear", mScene.pointLights[0].linear);
-    pUntexturedShader->setFloat("uPointLight.quadratic", mScene.pointLights[0].quadratic);
-    pFloorMesh->draw();
-};
 
 bool Game::loadObjects()
 {
@@ -276,7 +209,7 @@ void Game::draw()
 {
     glClearColor(0.4f, 0.5f, 0.85f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    drawFloor();
+    mMap.draw(mScene, mPlayer.getCamera());
 
     for (GameObject& object : mObjects)
     {
@@ -330,9 +263,9 @@ void Game::run()
     if (!loadInputs()) return;
     if (!loadGeneralDependencies()) return;
     if (!loadShaders()) return;
-    if (!loadFloor()) return;
     if (!loadObjects()) return;
 
+    mMap.setup(*mPhysicsWorld.world, mShaderManager, mModelManager);
     float lastFrameTime = glfwGetTime();
 
     mScene.directionalLights.emplace_back();

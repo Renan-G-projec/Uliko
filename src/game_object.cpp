@@ -45,3 +45,13 @@ void GameObject::draw(const Scene& scene, const PerspectiveCamera& camera, Shade
 };
 
 void GameObject::update(float dt) {}
+
+void GameObject::setPosition(glm::vec3 position)
+{
+    mPosition = position;
+
+    btTransform transform;
+    transform.setOrigin({mPosition.x, mPosition.y, mPosition.z});
+
+    mBody.setWorldTransform(transform);
+}
