@@ -28,6 +28,21 @@ Model ModelLoader::loadModel(const std::string &path)
         bool hasUv = mesh->HasTextureCoords(0);
         bool hasNormals = mesh->HasNormals();
 
+        glm::vec3 minBounds {0.0f};
+        glm::vec3 maxBounds{0.0f};
+
+        for (int i = 0; i < mesh->mNumVertices; ++i) 
+        {
+            aiVector3D vertice = mesh->mVertices[i];
+            
+            model.minBoundaries.x = std::min(vertice.x, model.minBoundaries.x);
+            model.minBoundaries.y = std::min(vertice.y, model.minBoundaries.y);
+            model.minBoundaries.z = std::min(vertice.z, model.minBoundaries.z);
+
+            model.maxBoundaries.x = std::max(vertice.x, model.maxBoundaries.x);
+            model.maxBoundaries.y = std::max(vertice.y, model.maxBoundaries.y);
+            model.maxBoundaries.z = std::max(vertice.z, model.maxBoundaries.z);
+        }
         model.meshes.emplace_back(processMesh(mesh));
 
         model.parts.emplace_back(meshIndex, hasNormals, hasUv);

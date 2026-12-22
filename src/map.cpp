@@ -38,8 +38,8 @@ void Map::setup(btDiscreteDynamicsWorld& world, ShaderManager& shaderManager, Mo
 
     std::vector<GLuint> floorIndices =
     {
-        0, 1, 2,
-        1, 3, 2
+        2, 1, 0,
+        2, 3, 1
     };
 
     VAO floorVao;
@@ -54,7 +54,7 @@ void Map::setup(btDiscreteDynamicsWorld& world, ShaderManager& shaderManager, Mo
     floorVao.defineAttribute(0, 3, GL_FLOAT, 6 * sizeof(GLfloat), reinterpret_cast<void*>(0));
     floorVao.defineAttribute(1, 3, GL_FLOAT, 6 * sizeof(GLfloat), reinterpret_cast<void*>(3 * sizeof(GLfloat)));
 
-    pFloorMaterial = new (std::nothrow) RenderMaterial({0.2f, 0.8f, 0.35f}, nullptr, shaderManager.getShader("solid_color"), 32, 32);
+    pFloorMaterial = new (std::nothrow) RenderMaterial({0.2f, 0.8f, 0.35f}, nullptr, shaderManager.getShader("solid_color"), 1, 1);
     pFloorMesh = new (std::nothrow) Mesh(std::move(floorVao), std::move(floorVbo), std::move(floorEbo), floorIndices.size());
 
     populateTrees(world, shaderManager, modelManager);

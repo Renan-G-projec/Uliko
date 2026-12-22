@@ -269,8 +269,12 @@ void Game::run()
     float lastFrameTime = glfwGetTime();
 
     mScene.directionalLights.emplace_back();
-    mScene.directionalLights[0].direction = glm::normalize(glm::vec3{1.0f, 1.0f, 1.0f});
+    mScene.directionalLights[0].color = glm::vec3(1.0f) * 0.2f;
+    mScene.directionalLights[0].direction = glm::normalize(glm::vec3{10.0f, -1.0f, 10.0f});
+    mScene.directionalLights[0].intensity = 0.1f;
+
     mScene.pointLights.emplace_back();
+    mScene.pointLights[0].position.y += 10;
 
     mPlayer.setup(*mPhysicsWorld.world);
     mPlayer.setPosition({0.0f, 50.0f, 0.0f});
