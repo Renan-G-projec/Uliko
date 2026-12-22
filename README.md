@@ -2,8 +2,5 @@
 
 # Uliko
 
-*Uliko* Means 'material' in greek. This is a C++ OpenGL game made in order to
-test my graphics development skills and learn more openGL!
-
-The idea is that you can 'grab' some items materials and put on others. This
-would make the physical properties of each different and help you solve puzzles.
+## Notes about deflation
+- This project should be deflated at least 3h. At the start of this project, the main idea was to be a game about changing materials. But then i realized this was waay to out of scope. The main hours were spent building the OpenGL wrapper, the classes, making reusable code etc. Some of the game mechanic was being built, but it could not be completed in time.
