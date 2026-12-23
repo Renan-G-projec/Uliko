@@ -5,14 +5,11 @@
 #include <btBulletCollisionCommon.h>
 #include <btBulletDynamicsCommon.h>
 #include "game_object.hpp"
-#include "object_registry.hpp"
-#include "uliko_object.hpp"
 
 class Raycast
 {
 public:
-    Raycast(const glm::vec3& position, const glm::vec3& direction, float maxDistance, const ObjectRegistry& registry, const btDiscreteDynamicsWorld& world) 
-        : mRegistry{registry}
+    Raycast(const glm::vec3& position, const glm::vec3& direction, float maxDistance, const btDiscreteDynamicsWorld& world)
     {
         glm::vec3 target = position + (direction * maxDistance);
     
@@ -25,25 +22,16 @@ public:
             mCollider = const_cast<btCollisionObject*>(ray.m_collisionObject);
             mPosition = {ray.m_hitPointWorld.x(), ray.m_hitPointWorld.y(), ray.m_hitPointWorld.z()};
             mNormal = {ray.m_hitNormalWorld.x(), ray.m_hitNormalWorld.y(), ray.m_hitNormalWorld.z()};
-
-            GameObject* object = mRegistry.getObject(mCollider);
-            if (object)
-            {
-                object->onLookRaycast();
-            }
-
         }
     }
     
     bool collided() const { return mCollided; };
     btCollisionObject* getCollider() const { return mCollider; }
-    GameObject* getObject() const { return mRegistry.getObject(getCollider()); }
-    UlikoObject* getUlikoObject() const { return mRegistry.getUlikoObject(getCollider()); }
+    GameObject* getObject() const { return static_cast<GameObject*>(mCollider->getUserPointer()); }
 
     glm::vec3 getNormal() const { return mNormal; }
 
 private:
-    const ObjectRegistry& mRegistry;
 
     bool mCollided{false};
     btCollisionObject* mCollider{nullptr};

@@ -51,8 +51,7 @@ target_sources(Uliko PRIVATE
     src/graphics/ebo.cpp
     src/graphics/shader.cpp
     src/graphics/texture.cpp
-    src/graphics/material.cpp
-    src/graphics/transition_material.cpp
+    src/graphics/render_material.cpp
     src/graphics/mesh.cpp
     src/graphics/camera.cpp
     src/graphics/model_loader.cpp
@@ -62,11 +61,8 @@ target_sources(Uliko PRIVATE
     src/graphics/bloom_drawer.cpp
 
     src/game_object.cpp
-    src/uliko_object.cpp
-    src/object_registry.cpp
     src/input_manager.cpp
     src/game.cpp
-    src/uliko_material.cpp
     src/player.cpp
     src/map.cpp
 

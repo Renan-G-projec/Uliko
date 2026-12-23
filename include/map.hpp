@@ -7,7 +7,7 @@
 #include <BulletDynamics/Dynamics/btDiscreteDynamicsWorld.h>
 
 #include "game_object.hpp"
-#include "graphics/material.hpp"
+#include "graphics/render_material.hpp"
 #include "graphics/model_manager.hpp"
 #include "graphics/shader_manager.hpp"
 

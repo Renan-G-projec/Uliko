@@ -15,6 +15,15 @@ glm::mat4 GameObject::getModelMatrix() const
     return model;
 }
 
+void GameObject::setup(btDiscreteDynamicsWorld& world)
+{
+    btTransform worldTransform{};
+    worldTransform.setIdentity();
+    worldTransform.setOrigin({mPosition.x, mPosition.y, mPosition.z});
+    mMotionState.setWorldTransform(worldTransform);
+    world.addRigidBody(&mBody);
+}
+
 void GameObject::draw(const Scene& scene, const PerspectiveCamera& camera, Shader* optionalShader)
 {
     if (!pModel || !pMaterial) return; 
@@ -45,6 +54,15 @@ void GameObject::draw(const Scene& scene, const PerspectiveCamera& camera, Shade
 };
 
 void GameObject::update(float dt) {}
+
+glm::vec3 GameObject::getPosition() const
+{
+    btTransform worldTransform;
+    mMotionState.getWorldTransform(worldTransform);
+
+    btVector3& position = worldTransform.getOrigin();
+    return glm::vec3{position.x(), position.y(), position.z()};
+}
 
 void GameObject::setPosition(glm::vec3 position)
 {

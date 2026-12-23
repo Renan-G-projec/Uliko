@@ -15,11 +15,8 @@
 
 #include "game_object.hpp"
 #include "map.hpp"
-#include "object_registry.hpp"
 #include "player.hpp"
-#include "uliko_object.hpp"
 #include "input_manager.hpp"
-#include "uliko_material.hpp"
 
 
 
@@ -46,7 +43,6 @@ private:
     bool loadWindow();
     bool loadOpenGL();
     bool configurePhysics();
-    bool loadMaterials();
     bool loadInputs();
     bool loadGeneralDependencies();
     bool loadShaders();
@@ -64,8 +60,6 @@ private:
     Map mMap;
 
     // Ok so it needs to be a pointer because c++ doesnt let we instantiate those after the constructor and opengl is onlu loaded later
-    UlikoMaterialRegistry* pMaterialRegistry {nullptr};
-    ObjectRegistry* pObjectRegistry {nullptr};
     InputManager* pInputManager {nullptr};
     BloomDrawer* pBloomDrawer {nullptr};
 
@@ -75,8 +69,7 @@ private:
     Scene mScene;
     btBoxShape mBoxShape{{0.5f, 0.5f, 0.5f}};
 
-    std::vector<GameObject> mObjects;
-    std::vector<UlikoObject> mUlikoObjects;
+    std::vector<GameObject*> mObjects;
 
     Player mPlayer;
 

@@ -11,14 +11,10 @@
 #include <BulletDynamics/Dynamics/btDiscreteDynamicsWorld.h>
 
 #include "graphics/bloom_drawer.hpp"
-#include "graphics/material.hpp"
-#include "graphics/transition_material.hpp"
+#include "graphics/render_material.hpp"
 
 #include "game_object.hpp"
 #include "input_manager.hpp"
-#include "object_registry.hpp"
-#include "uliko_material.hpp"
-#include "uliko_object.hpp"
 
 Game::Game(glm::ivec2 screensize)
     : mScreensize{screensize}
@@ -34,9 +30,6 @@ Game::~Game()
 
     std::cout << "Game: Deleting Inputs...\n";
     delete pInputManager;
-
-    std::cout << "Game: Deleting materials...\n";
-    delete pMaterialRegistry;
 
     std::cout << "Game: Deleting physics structures...\n";
     delete mPhysicsWorld.world;
@@ -149,15 +142,6 @@ bool Game::configurePhysics()
     return true;
 }
 
-bool Game::loadMaterials()
-{
-    std::cout << "Game: Loading Materials...\n";
-    pMaterialRegistry = new (std::nothrow) UlikoMaterialRegistry();
-
-    bool success = pMaterialRegistry != nullptr;
-    return success;
-}
-
 bool Game::loadInputs()
 {
     std::cout << "Game: Loading inputs...\n";
@@ -188,21 +172,7 @@ bool Game::loadShaders()
 bool Game::loadObjects()
 {
     std::cout << "Game: Loading Objects...\n";
-    pObjectRegistry = new (std::nothrow) ObjectRegistry{};
-
-    TransitionRenderMaterial material{pMaterialRegistry->getData(UlikoMaterial::UNMATERIAL).renderMaterial, mShaderManager.getShader("transition"), {0.0f, 1.0f, 0.0f}};
-    Model& boxModel = mModelManager.getModel("assets/models/box.fbx");
-    UlikoObject *newObj = &mUlikoObjects.emplace_back(glm::vec3{10.0f, 10.0f, 10.0f}, glm::vec3{1.0f, 1.0f, 1.0f}, glm::vec3{0.0f, 0.0f, 0.0f}, mShaderManager.getShader("border"), 0.5f, &mBoxShape, &boxModel, material);
-
-    glm::vec3 boxSize = boxModel.maxBoundaries - boxModel.minBoundaries;
-    mBoxShape.setImplicitShapeDimensions({boxSize.x, boxSize.y, boxSize.z});
-    pObjectRegistry->registerObject(newObj);
-
-    newObj->setMaterial(UlikoMaterial::WOOD, *pMaterialRegistry);
-    
-    mPhysicsWorld.world->addRigidBody(newObj->getBody());
-    
-    return pObjectRegistry != nullptr;
+    return true;
 }
 
 void Game::draw()
@@ -211,24 +181,15 @@ void Game::draw()
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     mMap.draw(mScene, mPlayer.getCamera());
 
-    for (GameObject& object : mObjects)
+    for (GameObject* object : mObjects)
     {
-        object.draw(mScene, mPlayer.getCamera());
+        object->draw(mScene, mPlayer.getCamera());
     }
 
-    for (UlikoObject& object : mUlikoObjects)
-    {
-        object.draw(mScene, mPlayer.getCamera());
-    }
 
-    for (GameObject& object : mObjects)
+    for (GameObject* object : mObjects)
     {
-        object.postDraw(mScene, mPlayer.getCamera());
-    }
-
-    for (UlikoObject& object : mUlikoObjects)
-    {
-        object.postDraw(mScene, mPlayer.getCamera());
+        object->postDraw(mScene, mPlayer.getCamera());
     }
 
     glfwSwapBuffers(pWindow);
@@ -240,18 +201,12 @@ void Game::update(float dt)
     pInputManager->update();
     mPhysicsWorld.world->stepSimulation(dt);
 
-    mPlayer.update(dt, *pInputManager, *mPhysicsWorld.world, *pObjectRegistry, *pMaterialRegistry);
+    mPlayer.update(dt, *pInputManager, *mPhysicsWorld.world);
 
-    for (GameObject& object : mObjects)
+    for (GameObject* object : mObjects)
     {
-        object.update(dt);
+        object->update(dt);
     }
-
-    for (UlikoObject& object : mUlikoObjects)
-    {
-        object.update(dt);
-    }
-
 };
 
 void Game::run()
@@ -259,7 +214,6 @@ void Game::run()
     if (!loadWindow()) return;
     if (!loadOpenGL()) return;
     if (!configurePhysics()) return;
-    if (!loadMaterials()) return;
     if (!loadInputs()) return;
     if (!loadGeneralDependencies()) return;
     if (!loadShaders()) return;
