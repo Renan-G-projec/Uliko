@@ -1,5 +1,10 @@
 // Ad Maiorem Dei Gloriam!
 #include "graphics/model_loader.hpp"
+#include "graphics/model_manager.hpp"
+#include "graphics/render_material.hpp"
+#include "graphics/shader.hpp"
+#include "graphics/shader_manager.hpp"
+#include "graphics/texture_manager.hpp"
 #include "graphics/vao.hpp"
 
 #include <assimp/material.h>
@@ -23,13 +28,9 @@ Model ModelLoader::loadModel(const std::string &path)
     Model model;
     model.parts.reserve(scene->mNumMeshes);
     model.meshes.reserve(scene->mNumMeshes);
-    model.textures.reserve(scene->mNumMaterials);
 
     // TODO: This is very fragile, to change after
-    for (int materialIndex = 0; materialIndex < scene->mNumMaterials; materialIndex++)
-    {
-        model.textures.emplace_back(processAlbedoTexture("assets/models/", scene->mMaterials[materialIndex]));
-    }
+    processModelMaterials(model);
 
     for (int meshIndex = 0; meshIndex < scene->mNumMeshes; ++meshIndex)
     {
@@ -158,17 +159,29 @@ Mesh ModelLoader::processMesh(aiMesh *mesh) {
     return Mesh{{}, {}};
 }
 
-Texture ModelLoader::processAlbedoTexture(const char* modelDirectory, aiMaterial *material)
+void ModelManager::processModelMaterials(aiScene* scene, Model& model, TextureManager& textureManager, ShaderManager& shaderManager)
 {
-    Texture tex;
-    aiString albedoPath;
-    aiReturn albedoRet = material->GetTexture(aiTextureType_DIFFUSE, 0, &albedoPath);
-
-    if (albedoRet == aiReturn_SUCCESS && albedoPath.C_Str()[0] != AI_EMBEDDED_TEXNAME_PREFIX[0])
+    if (!scene->HasMaterials()) return;
+    
+    for (int materialIndex = 0; materialIndex < scene->mNumMaterials; ++materialIndex)
     {
-        tex.loadFromFile((std::string(modelDirectory) + std::string(albedoPath.C_Str())).c_str());
-        return tex;
-    }
+        aiMaterial* material = scene->mMaterials[materialIndex];
 
-    return tex;
+        aiString albedoPath;
+        aiReturn albedoSuccess = material->GetTexture(aiTextureType_DIFFUSE, 0, &albedoPath);
+
+        aiString specularPath;
+        aiReturn specularSuccess = material->GetTexture(aiTextureType_SPECULAR, 0, &specularPath);
+
+        if (albedoSuccess == aiReturn_SUCCESS)
+        {
+            Texture* albedoTexture = textureManager.getTexture(albedoPath.C_Str());
+            if 
+            if (specularSuccess == aiReturn_SUCCESS)
+            {
+                TextureManager
+            }
+        }
+
+    }
 }

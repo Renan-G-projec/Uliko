@@ -51,6 +51,7 @@ target_sources(Uliko PRIVATE
     src/graphics/ebo.cpp
     src/graphics/shader.cpp
     src/graphics/texture.cpp
+    src/graphics/texture_manager.cpp
     src/graphics/render_material.cpp
     src/graphics/mesh.cpp
     src/graphics/camera.cpp

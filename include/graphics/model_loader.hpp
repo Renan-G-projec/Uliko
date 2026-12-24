@@ -1,14 +1,18 @@
 // Ad Maiorem Dei Gloriam!
 #pragma once
 
-#include <assimp/material.h>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <assimp/texture.h>
 #include <assimp/mesh.h>
+#include <assimp/material.h>
+#include <assimp/scene.h>
 #include <glm/vec3.hpp>
-#include "graphics/texture.hpp"
+#include "graphics/render_material.hpp"
 #include "graphics/mesh.hpp"
+#include "graphics/shader_manager.hpp"
+#include "graphics/texture_manager.hpp"
 
 struct ModelPart
 {
@@ -23,7 +27,7 @@ struct Model
 {
     std::vector<ModelPart> parts;
     std::vector<Mesh> meshes;
-    std::vector<Texture> textures;
+    std::vector<RenderMaterial> materials;
 
     glm::vec3 minBoundaries{0.0f};
     glm::vec3 maxBoundaries{0.0f};
@@ -39,10 +43,11 @@ public:
     ModelLoader() = default;
     ModelLoader(const ModelLoader& other) = delete;
 
-    Model loadModel(const std::string& path);
+    std::optional<Model> loadModel(const std::string& path, TextureManager& textureManager, ShaderManager& shaderManager);
 
 private:
 
     Mesh processMesh(aiMesh* mesh);
-    Texture processAlbedoTexture(const char* modelDirectory, aiMaterial* material);
+
+    bool processModelMaterials(aiScene* scene, Model& model, TextureManager& manager, ShaderManager& shaderManager);
 };
