@@ -33,7 +33,5 @@ private:
     const int mNumTrees;
     std::vector<GameObject> mObjects;
     btBoxShape mTreeShape {{0.0f, 0.0f, 0.0f}};
-
-    void populateTrees(btDiscreteDynamicsWorld& world, ShaderManager& shaderManager, ModelManager& modelManager);
 };
 

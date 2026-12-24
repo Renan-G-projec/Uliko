@@ -1,6 +1,7 @@
 // Ad Maiorem Dei Gloriam!
 #pragma once
 
+#include <assimp/material.h>
 #include <cstdint>
 #include <string>
 #include <assimp/texture.h>
@@ -12,14 +13,17 @@
 struct ModelPart
 {
     int16_t meshIndex = -1;
+    int16_t albedoIndex = -1;
+
     bool hasNormals = true;
-    bool hasUV = true;
+
 };
 
 struct Model
 {
     std::vector<ModelPart> parts;
     std::vector<Mesh> meshes;
+    std::vector<Texture> textures;
 
     glm::vec3 minBoundaries{0.0f};
     glm::vec3 maxBoundaries{0.0f};
@@ -38,6 +42,7 @@ public:
     Model loadModel(const std::string& path);
 
 private:
-    Texture loadTextureFromTexels(const aiTexture& tex);
+
     Mesh processMesh(aiMesh* mesh);
+    Texture processAlbedoTexture(const char* modelDirectory, aiMaterial* material);
 };

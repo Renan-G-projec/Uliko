@@ -56,8 +56,6 @@ void Map::setup(btDiscreteDynamicsWorld& world, ShaderManager& shaderManager, Mo
 
     pFloorMaterial = new (std::nothrow) RenderMaterial({0.2f, 0.8f, 0.35f}, nullptr, shaderManager.getShader("solid_color"), 1, 1);
     pFloorMesh = new (std::nothrow) Mesh(std::move(floorVao), std::move(floorVbo), std::move(floorEbo), floorIndices.size());
-
-    populateTrees(world, shaderManager, modelManager);
 }
 
 void Map::draw(const Scene& scene, const PerspectiveCamera& camera, Shader* optionalShader)
@@ -71,22 +69,3 @@ void Map::draw(const Scene& scene, const PerspectiveCamera& camera, Shader* opti
     for (GameObject& object : mObjects) object.draw(scene, camera, optionalShader);
 }
 
-void Map::populateTrees(btDiscreteDynamicsWorld& world, ShaderManager& shaderManager, ModelManager& modelManager)
-{
-    Model& model = modelManager.getModel("assets/models/tree.fbx");
-    int size = std::sqrt(mNumTrees);
-    int rest = mNumTrees % size;
-
-    glm::vec3 modelBox = (model.maxBoundaries - model.minBoundaries) * glm::vec3(0.5f, 1.0f, 0.5f);
-    mTreeShape.setImplicitShapeDimensions({modelBox.x, modelBox.y, modelBox.z});
-
-    for (int x = 0; x < size; ++x)
-    {
-        for (int y = 0; y < size; ++y)
-        {
-            mObjects.emplace_back(&model, pFloorMaterial, 0.0f, &mTreeShape);
-            mObjects.back().setPosition({100.0f - 200.0f * x, 0.0f, 100.0f - 200.0f * y});
-            world.addRigidBody(mObjects.back().getBody());
-        }
-    }
-}

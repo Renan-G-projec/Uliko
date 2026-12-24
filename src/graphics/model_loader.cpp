@@ -2,6 +2,8 @@
 #include "graphics/model_loader.hpp"
 #include "graphics/vao.hpp"
 
+#include <assimp/material.h>
+#include <assimp/texture.h>
 #include <assimp/vector3.h>
 #include <iostream>
 
@@ -21,12 +23,20 @@ Model ModelLoader::loadModel(const std::string &path)
     Model model;
     model.parts.reserve(scene->mNumMeshes);
     model.meshes.reserve(scene->mNumMeshes);
+    model.textures.reserve(scene->mNumMaterials);
+
+    // TODO: This is very fragile, to change after
+    for (int materialIndex = 0; materialIndex < scene->mNumMaterials; materialIndex++)
+    {
+        model.textures.emplace_back(processAlbedoTexture("assets/models/", scene->mMaterials[materialIndex]));
+    }
 
     for (int meshIndex = 0; meshIndex < scene->mNumMeshes; ++meshIndex)
     {
         aiMesh *mesh = scene->mMeshes[meshIndex];
         bool hasUv = mesh->HasTextureCoords(0);
         bool hasNormals = mesh->HasNormals();
+        int materialIndex = mesh->mMaterialIndex;
 
         glm::vec3 minBounds {0.0f};
         glm::vec3 maxBounds{0.0f};
@@ -45,14 +55,13 @@ Model ModelLoader::loadModel(const std::string &path)
         }
         model.meshes.emplace_back(processMesh(mesh));
 
-        model.parts.emplace_back(meshIndex, hasNormals, hasUv);
+        model.parts.emplace_back(meshIndex, materialIndex, hasNormals);
     }
 
     return model;
 }
 
-Mesh ModelLoader::processMesh(aiMesh *mesh)
-{
+Mesh ModelLoader::processMesh(aiMesh *mesh) {
     std::vector<GLuint> meshIndices;
     meshIndices.reserve(mesh->mNumFaces *3); // Some primitives can have less indices, but 3
                                                 // is a good amount to reserve i think ... ?
@@ -147,4 +156,19 @@ Mesh ModelLoader::processMesh(aiMesh *mesh)
     }
 
     return Mesh{{}, {}};
+}
+
+Texture ModelLoader::processAlbedoTexture(const char* modelDirectory, aiMaterial *material)
+{
+    Texture tex;
+    aiString albedoPath;
+    aiReturn albedoRet = material->GetTexture(aiTextureType_DIFFUSE, 0, &albedoPath);
+
+    if (albedoRet == aiReturn_SUCCESS && albedoPath.C_Str()[0] != AI_EMBEDDED_TEXNAME_PREFIX[0])
+    {
+        tex.loadFromFile((std::string(modelDirectory) + std::string(albedoPath.C_Str())).c_str());
+        return tex;
+    }
+
+    return tex;
 }

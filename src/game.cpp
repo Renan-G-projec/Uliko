@@ -10,6 +10,7 @@
 #include <BulletDynamics/ConstraintSolver/btSequentialImpulseConstraintSolver.h>
 #include <BulletDynamics/Dynamics/btDiscreteDynamicsWorld.h>
 
+#include "BulletCollision/CollisionShapes/btBoxShape.h"
 #include "graphics/bloom_drawer.hpp"
 #include "graphics/render_material.hpp"
 
@@ -172,6 +173,12 @@ bool Game::loadShaders()
 bool Game::loadObjects()
 {
     std::cout << "Game: Loading Objects...\n";
+
+    Model& grassModel = mModelManager.getModel("assets/models/block-grass-low.obj");
+    RenderMaterial* grassMaterial = new RenderMaterial(&grassModel.textures[grassModel.parts[0].albedoIndex], mShaderManager.getShader("default"));
+
+    mObjects.emplace_back(new GameObject(&grassModel, grassMaterial, 0.0f, new btBoxShape({grassModel.maxBoundaries.x - grassModel.minBoundaries.x, grassModel.maxBoundaries.y - grassModel.minBoundaries.y, grassModel.maxBoundaries.z - grassModel.minBoundaries.z})));
+
     return true;
 }
 

@@ -73,3 +73,4 @@ void GameObject::setPosition(glm::vec3 position)
 
     mBody.setWorldTransform(transform);
 }
+
