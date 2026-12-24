@@ -7,11 +7,16 @@
 class ModelManager
 {
 public:
-    ModelManager() = default;
+    ModelManager(TextureManager& textureManager, ShaderManager& shaderManager) 
+        :   rTextureManager{textureManager}, rShaderManager{shaderManager}
+    {}
     ModelManager(const ModelManager& other) = delete;
     
-    Model& getModel(const char* path) noexcept;
+    Model* getModel(const std::string& path) noexcept;
 
 private:
-    std::unordered_map<const char*, Model> mModels;
+    std::unordered_map<std::string, Model> mModels;
+
+    TextureManager& rTextureManager;
+    ShaderManager& rShaderManager;
 };

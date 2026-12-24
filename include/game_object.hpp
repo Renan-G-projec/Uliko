@@ -16,13 +16,13 @@ class GameObject
 public:
     // Constructs a static shaped object
     GameObject(btCollisionShape* shape) 
-        : GameObject(nullptr, nullptr, 0.0f, shape) {};
+        : GameObject(nullptr, 0.0f, shape, nullptr) {};
 
-    GameObject(Model* model, RenderMaterial* material, float mass, btCollisionShape* shape)
-        : pModel{model}, pMaterial{material}, mBody{mass, &mMotionState, shape} 
+    GameObject(Model* model, float mass, btCollisionShape* shape, RenderMaterial* optionalMaterial = nullptr)
+        : pModel{model}, mBody{mass, &mMotionState, shape}, pMaterial{optionalMaterial}
     {}
-    GameObject(glm::vec3 position, glm::vec3 scale, glm::vec3 rotation, float mass, btCollisionShape* shape, Model* model, RenderMaterial* material)
-        : mPosition{position}, mScale{scale}, mRotation{rotation}, mBody{mass, &mMotionState, shape}, pModel{model}, pMaterial{material}
+    GameObject(glm::vec3 position, glm::vec3 scale, glm::vec3 rotation, float mass, btCollisionShape* shape, Model* model, RenderMaterial* optionalMaterial = nullptr)
+        : mPosition{position}, mScale{scale}, mRotation{rotation}, pModel{model}, mBody{mass, &mMotionState, shape}, pMaterial{optionalMaterial}
     {}
     virtual void setup(btDiscreteDynamicsWorld& world);
     virtual void update(float dt);

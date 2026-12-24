@@ -174,10 +174,9 @@ bool Game::loadObjects()
 {
     std::cout << "Game: Loading Objects...\n";
 
-    Model& grassModel = mModelManager.getModel("assets/models/block-grass-low.obj");
-    RenderMaterial* grassMaterial = new RenderMaterial(&grassModel.textures[grassModel.parts[0].albedoIndex], mShaderManager.getShader("default"));
-
-    mObjects.emplace_back(new GameObject(&grassModel, grassMaterial, 0.0f, new btBoxShape({grassModel.maxBoundaries.x - grassModel.minBoundaries.x, grassModel.maxBoundaries.y - grassModel.minBoundaries.y, grassModel.maxBoundaries.z - grassModel.minBoundaries.z})));
+    Model* grassModel = mModelManager.getModel("assets/models/block-grass-low.obj");
+    mObjects.emplace_back(new GameObject({0.0f, 1.0f, 0.0f,}, {10.0f, 10.0f, 10.0f}, {0.0f, 0.0f, 0.0f}, 0.0f, new btBoxShape({10, 10, 10}), grassModel));
+    mObjects.back()->setup(*mPhysicsWorld.world);
 
     return true;
 }

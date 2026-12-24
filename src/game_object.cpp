@@ -1,6 +1,7 @@
 // Ad Maiorem Dei Gloriam!
 #include "game_object.hpp"
 #include <glm/gtc/matrix_transform.hpp>
+#include <iostream>
 
 glm::mat4 GameObject::getModelMatrix() const
 {
@@ -26,30 +27,40 @@ void GameObject::setup(btDiscreteDynamicsWorld& world)
 
 void GameObject::draw(const Scene& scene, const PerspectiveCamera& camera, Shader* optionalShader)
 {
-    if (!pModel || !pMaterial) return; 
-    if (optionalShader)
-    {
-        optionalShader->use();
-        optionalShader->setMat4("uModel", getModelMatrix());
-        optionalShader->setMat4("uCamera", camera.getMatrix());
-        optionalShader->setVec3("uViewerPos", camera.position);
-    }
-    else
-    {
-        pMaterial->use(scene);
-
-        pMaterial->getShader()->setMat4("uModel", getModelMatrix());
-        pMaterial->getShader()->setMat4("uCamera", camera.getMatrix());
-        pMaterial->getShader()->setVec3("uViewerPos", camera.position);
-    }
-
-
+    if (!pModel) return; 
     for (int meshIndex = 0; meshIndex < pModel->parts.size(); meshIndex++)
     {
         const ModelPart& part = pModel->parts[meshIndex];
         if (part.meshIndex == -1) continue;
 
+        if (optionalShader)
+        {
+            optionalShader->use();
+            optionalShader->setMat4("uModel", getModelMatrix());
+            optionalShader->setMat4("uCamera", camera.getMatrix());
+            optionalShader->setVec3("uViewerPos", camera.position);
+            pModel->meshes[part.meshIndex].draw();
+            continue;
+        }
+        else if (pMaterial)
+        {
+            pMaterial->use(scene);
+
+            pMaterial->getShader()->setMat4("uModel", getModelMatrix());
+            pMaterial->getShader()->setMat4("uCamera", camera.getMatrix());
+            pMaterial->getShader()->setVec3("uViewerPos", camera.position);
+            pModel->meshes[part.meshIndex].draw();
+            continue;
+        }
+
+        pModel->materials[part.materialIndex].use(scene);
+        
+        pModel->materials[part.materialIndex].getShader()->setMat4("uModel", getModelMatrix());
+        pModel->materials[part.materialIndex].getShader()->setMat4("uCamera", camera.getMatrix());
+        pModel->materials[part.materialIndex].getShader()->setVec3("uViewerPos", camera.position);
+
         pModel->meshes[part.meshIndex].draw();
+
     }
 };
 

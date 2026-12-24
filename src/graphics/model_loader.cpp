@@ -10,6 +10,7 @@
 #include <assimp/material.h>
 #include <assimp/texture.h>
 #include <assimp/vector3.h>
+#include <sstream>
 #include <iostream>
 
 #include <assimp/Importer.hpp>
@@ -17,20 +18,23 @@
 #include <assimp/scene.h>
 #include <assimp/types.h>
 
-Model ModelLoader::loadModel(const std::string &path)
+std::optional<Model> ModelLoader::loadModel(const std::string& path, TextureManager& textureManager, ShaderManager& shaderManager, bool isLit)
 {
     Assimp::Importer importer;
     const aiScene *scene = importer.ReadFile(path, aiProcess_Triangulate);
 
-    if (!scene->HasMeshes())
-        return Model{};
+    if (!scene || !scene->HasMeshes())
+    {
+        std::cerr << "Error: Could not load model at path " << path << ".\n";
+        return std::nullopt;
+    }
 
     Model model;
+
     model.parts.reserve(scene->mNumMeshes);
     model.meshes.reserve(scene->mNumMeshes);
 
-    // TODO: This is very fragile, to change after
-    processModelMaterials(model);
+    processModelMaterials(scene, "assets/models/", model, textureManager, shaderManager, isLit);
 
     for (int meshIndex = 0; meshIndex < scene->mNumMeshes; ++meshIndex)
     {
@@ -56,7 +60,7 @@ Model ModelLoader::loadModel(const std::string &path)
         }
         model.meshes.emplace_back(processMesh(mesh));
 
-        model.parts.emplace_back(meshIndex, materialIndex, hasNormals);
+        model.parts.emplace_back(meshIndex, materialIndex, hasNormals, hasUv);
     }
 
     return model;
@@ -159,12 +163,15 @@ Mesh ModelLoader::processMesh(aiMesh *mesh) {
     return Mesh{{}, {}};
 }
 
-void ModelManager::processModelMaterials(aiScene* scene, Model& model, TextureManager& textureManager, ShaderManager& shaderManager)
+void ModelLoader::processModelMaterials(const aiScene* scene, const std::string& modelPath, Model& model, TextureManager& textureManager, ShaderManager& shaderManager, bool isLit)
 {
     if (!scene->HasMaterials()) return;
     
     for (int materialIndex = 0; materialIndex < scene->mNumMaterials; ++materialIndex)
     {
+        RenderMaterial renderMaterial{};
+        renderMaterial.setIsLit(isLit);
+
         aiMaterial* material = scene->mMaterials[materialIndex];
 
         aiString albedoPath;
@@ -175,13 +182,40 @@ void ModelManager::processModelMaterials(aiScene* scene, Model& model, TextureMa
 
         if (albedoSuccess == aiReturn_SUCCESS)
         {
-            Texture* albedoTexture = textureManager.getTexture(albedoPath.C_Str());
-            if 
-            if (specularSuccess == aiReturn_SUCCESS)
-            {
-                TextureManager
-            }
+            Texture* albedoTexture = textureManager.getTexture(modelPath + std::string(albedoPath.C_Str()));
+            renderMaterial.setIsSolidColor(false);
+            renderMaterial.setAlbedo(albedoTexture);
+
+            renderMaterial.setShader(shaderManager.getShader("default"));
+        }
+        else
+        {
+            aiColor3D solidColor{0.0f};
+            material->Get(AI_MATKEY_COLOR_DIFFUSE, solidColor);
+            renderMaterial.setIsSolidColor(true);
+            renderMaterial.setSolidColor({solidColor.r, solidColor.g, solidColor.b});
+
+            renderMaterial.setShader(shaderManager.getShader("solid_color"));
         }
 
+        if (specularSuccess == aiReturn_SUCCESS)
+        {
+            Texture* specularTexture = textureManager.getTexture(modelPath + std::string(specularPath.C_Str()));
+            renderMaterial.setSpecular(specularTexture);
+        } 
+
+        if (isLit)
+        {
+            ai_real shininess = 8.0f;
+            material->Get(AI_MATKEY_SHININESS, shininess);
+            
+            ai_real specularIntensity = 8.0f;
+            material->Get(AI_MATKEY_SPECULAR_FACTOR, specularIntensity);
+            
+            renderMaterial.setShininess(shininess);
+            renderMaterial.setSpecularIntensity(specularIntensity);
+        }
+
+        model.materials.push_back(renderMaterial);
     }
 }

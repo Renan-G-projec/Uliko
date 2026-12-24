@@ -4,12 +4,16 @@
 #include "graphics/model_manager.hpp"
 #include "graphics/model_loader.hpp"
 
-Model& ModelManager::getModel(const char* path) noexcept
+Model* ModelManager::getModel(const std::string& path) noexcept
 {
-    if (mModels.contains(path)) return mModels.at(path);
+    auto it = mModels.find(path);
+    
+    if (it != mModels.end()) return &it->second;
 
     ModelLoader loader;
-    auto pair = mModels.emplace(path, std::move(loader.loadModel(path)));
+    std::optional<Model> model = loader.loadModel(path, rTextureManager, rShaderManager);
+    if (!model.has_value()) return nullptr;
+    auto pair = mModels.emplace(path, std::move(model.value()));
 
-    return pair.first->second;
+    return &pair.first->second;
 }

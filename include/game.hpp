@@ -64,7 +64,8 @@ private:
     BloomDrawer* pBloomDrawer {nullptr};
 
     ShaderManager mShaderManager;
-    ModelManager mModelManager;
+    TextureManager mTextureManager;
+    ModelManager mModelManager{mTextureManager, mShaderManager};
 
     Scene mScene;
     btBoxShape mBoxShape{{0.5f, 0.5f, 0.5f}};

@@ -17,10 +17,10 @@
 struct ModelPart
 {
     int16_t meshIndex = -1;
-    int16_t albedoIndex = -1;
+    int16_t materialIndex = -1;
 
     bool hasNormals = true;
-
+    bool hasUv = true;
 };
 
 struct Model
@@ -43,11 +43,11 @@ public:
     ModelLoader() = default;
     ModelLoader(const ModelLoader& other) = delete;
 
-    std::optional<Model> loadModel(const std::string& path, TextureManager& textureManager, ShaderManager& shaderManager);
+    std::optional<Model> loadModel(const std::string& path, TextureManager& textureManager, ShaderManager& shaderManager, bool isLit = true);
 
 private:
 
     Mesh processMesh(aiMesh* mesh);
 
-    bool processModelMaterials(aiScene* scene, Model& model, TextureManager& manager, ShaderManager& shaderManager);
+    void processModelMaterials(const aiScene* scene, const std::string& modelPath, Model& model, TextureManager& manager, ShaderManager& shaderManager, bool isLit);
 };
