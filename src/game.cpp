@@ -15,6 +15,7 @@
 #include "graphics/render_material.hpp"
 
 #include "game_object.hpp"
+#include "objects/basic_platform.hpp"
 #include "input_manager.hpp"
 
 Game::Game(glm::ivec2 screensize)
@@ -173,9 +174,32 @@ bool Game::loadShaders()
 bool Game::loadObjects()
 {
     std::cout << "Game: Loading Objects...\n";
-
-    Model* grassModel = mModelManager.getModel("assets/models/block-grass-low.obj");
-    mObjects.emplace_back(new GameObject({0.0f, 1.0f, 0.0f,}, {10.0f, 10.0f, 10.0f}, {0.0f, 0.0f, 0.0f}, 0.0f, new btBoxShape({10, 10, 10}), grassModel));
+    
+    mObjects.emplace_back(new BasicPlatform({0.0f, 0.0f, 12.0f,}, mModelManager));
+    mObjects.back()->setup(*mPhysicsWorld.world);
+    mObjects.emplace_back(new BasicPlatform({2.0f, 0.0f, -5.0f,}, mModelManager));
+    mObjects.back()->setup(*mPhysicsWorld.world);
+    mObjects.emplace_back(new BasicPlatform({-3.0f, 0.0f, 1.0f,}, mModelManager));
+    mObjects.back()->setup(*mPhysicsWorld.world);
+    mObjects.emplace_back(new BasicPlatform({10.0f, 0.0f, -18.0f,}, mModelManager));
+    mObjects.back()->setup(*mPhysicsWorld.world);
+    mObjects.emplace_back(new BasicPlatform({20.0f, -1.0f, 19.0f,}, mModelManager));
+    mObjects.back()->setup(*mPhysicsWorld.world);
+    mObjects.emplace_back(new BasicPlatform({-21.0f, -5.0f, -1.0f,}, mModelManager));
+    mObjects.back()->setup(*mPhysicsWorld.world);
+    mObjects.emplace_back(new BasicPlatform({-2.0f, -1.0f, 7.0f,}, mModelManager));
+    mObjects.back()->setup(*mPhysicsWorld.world);
+    mObjects.emplace_back(new BasicPlatform({-10.0f, -2.0f, 3.0f,}, mModelManager));
+    mObjects.back()->setup(*mPhysicsWorld.world);
+    mObjects.emplace_back(new BasicPlatform({-9.0f, 0.0f, -20.0f,}, mModelManager));
+    mObjects.back()->setup(*mPhysicsWorld.world);
+    mObjects.emplace_back(new BasicPlatform({4.0f, 0.0f, -19.0f,}, mModelManager));
+    mObjects.back()->setup(*mPhysicsWorld.world);
+    mObjects.emplace_back(new BasicPlatform({0.0f, -1.0f, 13.0f,}, mModelManager));
+    mObjects.back()->setup(*mPhysicsWorld.world);
+    mObjects.emplace_back(new BasicPlatform({2.0f, -3.0f, 30.0f,}, mModelManager));
+    mObjects.back()->setup(*mPhysicsWorld.world);
+    mObjects.emplace_back(new BasicPlatform({-9.0f, -4.0f, 1.0f,}, mModelManager));
     mObjects.back()->setup(*mPhysicsWorld.world);
 
     return true;

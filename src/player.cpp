@@ -91,6 +91,7 @@ void Player::setPosition(glm::vec3 position)
 {
     mPosition = position;
     mCamera.position = position;
+    mCamera.position.y += mPhysicsBody.body.getUp().y() * 2.0f;
 
     btTransform physicsTransform = mPhysicsBody.ghostObject.getWorldTransform();
     physicsTransform.setOrigin({position.x, position.y, position.z});
